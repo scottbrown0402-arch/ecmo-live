@@ -53,7 +53,7 @@ input{width:100%;padding:16px;border-radius:14px;border:3px solid var(--cyan);ba
 .n{font-family:'Courier New',monospace;font-weight:bold;white-space:nowrap}
 .why{font-size:13px;line-height:1.5;color:#e6d8ff;margin-top:6px}
 .flash{border-radius:16px;text-align:center;padding:14px;margin-bottom:14px;font-family:var(--show);font-size:22px;border:3px solid;animation:pop .45s cubic-bezier(.2,1.8,.5,1) backwards}
-.flash span{display:block;font-size:34px;margin-top:4px}
+.flash span{display:block;font-size:34px;margin-top:4px}.flash small{display:block;font:bold 13px Arial,sans-serif;margin-top:4px}
 .flash.optimal{background:#0f7a3e;border-color:var(--green)}.flash.reasonable{background:#7a5a00;border-color:var(--gold)}.flash.unsafe{background:#7a1430;border-color:#ff7a8a}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 .qb{display:inline-block;font-size:10px;font-weight:bold;padding:2px 8px;border-radius:999px;margin-right:6px;text-transform:uppercase}
@@ -103,7 +103,12 @@ function rudeName(s) {
   if (/(fuck|shit|cunt|nigg|wank|bollock|bitch|whore|faggot|rapist|nazi|hitler|penis|vagina)/.test(plain.replace(/[^a-z]/g, ''))) return true;
   return /\b(cock|dick|twat|arse|ass|prick|slag|tit|tits|cum|sex|rape|fag)\b/.test(plain);
 }
-function pts(e) { return (e || 0) * 100; }
+function pts(e) { return (e || 0) * 100; } // room score: best 200, reasonable 100
+// Contestants also earn up to 200 extra for a fast right answer. A phone sends its choice as "b:4200" (answer b after 4.2 s).
+var SPEED_MAX = 200;
+function parseVote(choice) { var m = /^([a-d])(?::(\d{1,7}))?$/.exec(String(choice)); return m ? { c: m[1], ms: m[2] === undefined ? null : +m[2] } : null; }
+// full bonus inside the first second, then falling steadily to nothing at the end of the countdown
+function speedBonus(ms, windowSecs) { var f = 1 - Math.max(0, ms - 1000) / (windowSecs * 1000 - 1000); return Math.round(Math.max(0, Math.min(1, f)) * SPEED_MAX / 10) * 10; }
 
 var $ = function (id) { return document.getElementById(id); };
 var q = new URLSearchParams(location.search);
@@ -116,7 +121,7 @@ var cid = store('ff_cid');
 if (!cid || !/^c[a-z0-9]{6,40}$/.test(cid)) { cid = 'c' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); store('ff_cid', cid); }
 
 // name is used once joined for this session
-var S = { pub: null, name: store('ff_joined_' + code) || '', editing: false, sending: false, mine: null, mineFor: null, conn: false, denied: false, error: '', joinError: '', pollId: null, wasLive: false, last: null, deadline: 0, sig: '' };
+var S = { pub: null, name: store('ff_joined_' + code) || '', editing: false, sending: false, mine: null, mineFor: null, conn: false, denied: false, error: '', joinError: '', pollId: null, seenAt: 0, wasLive: false, last: null, deadline: 0, sig: '' };
 var LET = 'ABCD', QLABEL = { optimal: 'Best practice', reasonable: 'Reasonable', unsafe: 'Avoid' }, QPTS = { optimal: 2, reasonable: 1, unsafe: 0 };
 
 function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -162,7 +167,7 @@ function renderYou() {
   var me = board(state() || S.last).filter(function (x) { return x.id === cid; })[0];
   var b = el('button'); b.type = 'button'; add(b, document.createTextNode(me ? me.name : S.name), el('small', null, 'Tap to change name'));
   b.addEventListener('click', function () { S.editing = true; S.joinError = ''; render(); });
-  var sc = el('div', 'sc', String(pts(me ? me.e : 0))); if (me && me.n) sc.appendChild(el('small', null, 'RANK ' + me.rank + ' OF ' + board(state() || S.last).length));
+  var sc = el('div', 'sc', String(me ? me.e : 0)); if (me && me.n) sc.appendChild(el('small', null, 'RANK ' + me.rank + ' OF ' + board(state() || S.last).length));
   add(y, b, sc);
 }
 function renderVitals() {
@@ -231,7 +236,7 @@ function renderVote(m, p) {
     var b = el('button', 'opt i' + i); b.type = 'button'; b.setAttribute('aria-pressed', S.mine === o.id ? 'true' : 'false');
     add(b, el('span', 'k', LET[i]), el('span', null, o.label)); b.addEventListener('click', function () { vote(p.id, o.id); }); m.appendChild(b);
   });
-  m.appendChild(el('div', 'note' + (S.error ? ' bad' : S.mine ? ' good' : ''), S.error || (S.mine ? 'Locked in! You can change it until time’s up.' : 'Tap your answer.')));
+  m.appendChild(el('div', 'note' + (S.error ? ' bad' : S.mine ? ' good' : ''), S.error || (S.mine ? 'Locked in! If you change it, your newest tap sets your time.' : 'Tap your answer. Faster right answers score more.')));
 }
 function clock() {
   var c = $('clock'); if (!c) return;
@@ -244,7 +249,10 @@ function renderResult(m, p) {
   var myQ = !mine ? null : p.kind === 'case' ? mine.q : mine.id === p.bestId ? 'optimal' : 'unsafe';
   if (myQ && QPTS[myQ] !== undefined) {
     var f = el('div', 'flash ' + myQ, p.kind === 'case' ? { optimal: 'BEST PRACTICE!', reasonable: 'REASONABLE', unsafe: 'ONE TO AVOID' }[myQ] : myQ === 'optimal' ? 'CORRECT!' : 'NOT THIS TIME');
-    f.appendChild(el('span', null, '+' + pts(QPTS[myQ]))); m.appendChild(f);
+    var won = p.won && p.won[cid];
+    if (won) { f.appendChild(el('span', null, '+' + won.t)); if (won.b) f.appendChild(el('small', null, pts(QPTS[myQ]) + ' for the answer + ' + won.b + ' speed bonus')); }
+    else f.appendChild(el('small', null, 'No points: your answer didn’t count in this vote.'));
+    m.appendChild(f);
   } else m.appendChild(el('div', 'eyebrow', 'Results · you didn’t answer this one'));
   if (p.question) m.appendChild(el('p', 'q', p.question));
   list.forEach(function (o, i) {
@@ -265,7 +273,7 @@ function renderResult(m, p) {
 function boardList(m, st) {
   var all = board(st).filter(function (x) { return x.n > 0; });
   if (!all.length) { m.appendChild(el('p', 'sum center', 'No scores yet.')); return; }
-  all.forEach(function (x, i) { if (i < 5 || x.id === cid) { var r = el('div', 'lbrow' + (x.id === cid ? ' me' : '')); add(r, el('span', null, x.rank + '. ' + x.name), el('span', null, String(pts(x.e)))); m.appendChild(r); } });
+  all.forEach(function (x, i) { if (i < 5 || x.id === cid) { var r = el('div', 'lbrow' + (x.id === cid ? ' me' : '')); add(r, el('span', null, x.rank + '. ' + x.name), el('span', null, String(x.e))); m.appendChild(r); } });
 }
 function renderDebrief(m, st) {
   var d = st.debrief;
@@ -285,8 +293,9 @@ function renderFinal(m) {
 }
 
 function vote(pollId, choice) {
-  var prev = S.mine; S.mine = choice; S.error = ''; buzz(15); render();
-  put('/votes/' + cid, { poll: pollId, choice: choice }).then(function () { store('ff_vote_' + code, JSON.stringify([pollId, choice])); })
+  if (S.mine === choice) return; // a repeat tap must not slow your time
+  var ms = Math.max(0, Date.now() - (S.seenAt || Date.now())); var prev = S.mine; S.mine = choice; S.error = ''; buzz(15); render();
+  put('/votes/' + cid, { poll: pollId, choice: choice + ':' + Math.min(ms, 9999999) }).then(function () { store('ff_vote_' + code, JSON.stringify([pollId, choice])); })
     .catch(function () { if (S.pollId !== pollId) return; S.mine = prev; S.error = 'Could not send your vote. Check your connection.'; render(); });
 }
 // presence heartbeat; also re-sends the name so it survives a dropped connection
@@ -309,7 +318,12 @@ watch(base + '/pub.json', function (pub) {
       S.pollId = id; S.error = ''; S.deadline = 0;
       var saved = null; try { saved = JSON.parse(store('ff_vote_' + code)); } catch (e) {}
       S.mine = saved && saved[0] === id ? saved[1] : null;
-      if (p && p.status === 'open') buzz([40, 40, 40]);
+      if (p && p.status === 'open') {
+        buzz([40, 40, 40]);
+        // the speed clock starts when the answers reach this phone, and survives a page reload
+        var seen = null; try { seen = JSON.parse(store('ff_seen_' + code)); } catch (e) {}
+        S.seenAt = seen && seen[0] === id ? seen[1] : Date.now(); store('ff_seen_' + code, JSON.stringify([id, S.seenAt]));
+      }
     }
     if (p && p.status === 'open' && p.secs && !S.deadline) S.deadline = Date.now() + p.secs * 1000;
   }

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARDS Study Day: follow along</title>
+<meta name="claude:search" content="A phone-friendly follow-along page for a teaching session on acute respiratory distress syndrome. Learners tap to answer true or false and multiple choice questions, sort causes, use P/F, S/F, predicted body weight and Murray score calculators, and work through a patient case. Clean NHS blue and teal cards in slide order, like an interactive handout or workbook.">
+<style>
+:root{--blue:#005EB8;--title:#0070C0;--teal:#007A76;--teal2:#00A7A2;--purple:#452863;--sky:#2C7ABD;--ink:#1f2328;--grey:#555B63;--bg:#F4F6F9;--card:#fff;--tt:#E3F5F4;--pt:#EEEAF3;--bt:#E6F0F9;--amber:#B85C00;--at:#FCEFE3;--line:#dde3ea}
+*{box-sizing:border-box}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;max-width:760px;margin:0 auto}
+.bar h1{font-size:17px;margin:0;color:var(--title)}
+.nhs{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}
+.nhs span{background:var(--blue);color:#fff;font-weight:700;font-style:italic;padding:1px 6px;font-size:14px}
+.nhs small{font-size:10px;font-weight:700;margin-top:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;max-width:760px;margin:0 auto;scrollbar-width:none}
+.tabs a{flex:0 0 auto;text-decoration:none;font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--bt);color:var(--blue)}
+.tabs a.on{background:var(--blue);color:#fff}
+.score{font-size:12px;color:var(--grey);text-align:right}
+.score b{color:var(--teal)}
+</style>
+<header class="top">
+  <div class="bar">
+    <div><h1>ARDS: follow along</h1><div class="score" style="text-align:left">Correct so far: <b id="score">0</b> of <span id="tried">0</span></div></div>
+    <div class="nhs"><span>NHS</span><small>Royal Papworth Hospital</small></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:14px 14px 60px}
+.intro{background:var(--teal);color:#fff;border-radius:16px;padding:18px}
+.intro h2{margin:0 0 6px;font-size:22px}
+.intro p{margin:0;color:#E3F5F4}
+.sec{margin-top:26px}
+.sec>h2{font-size:21px;color:var(--title);margin:0 0 4px}
+.sec>p.sub{margin:0 0 10px;color:var(--grey)}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 2px rgba(20,30,50,.08)}
+.card h3{margin:0 0 8px;font-size:18px;color:var(--ink)}
+.slide{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);margin-bottom:6px}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin:4px 0}
+.q{background:var(--pt);border-radius:10px;padding:10px 12px;font-weight:700;color:var(--purple);margin:8px 0}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button,.btn{min-height:46px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--ink)}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts button.right{background:var(--tt);border-color:var(--teal);color:var(--teal);font-weight:700}
+.opts button.wrong{background:var(--at);border-color:var(--amber);color:var(--amber);font-weight:700}
+.opts button:disabled{cursor:default}
+.btn{display:inline-block;text-align:center;font-weight:700;color:var(--blue);background:var(--bt);border-color:transparent}
+.ans{display:none;margin-top:10px;background:var(--tt);border-radius:10px;padding:10px 12px}
+.ans.show{display:block}
+.ans b.v-ok{color:var(--teal)} .ans b.v-no{color:var(--amber)}
+.src{font-size:12px;color:var(--grey);margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{border-radius:10px;padding:10px;background:var(--bt)}
+.tile b{display:block;color:var(--sky)}
+.tile.t{background:var(--tt)} .tile.t b{color:var(--teal)}
+.tile.p{background:var(--pt)} .tile.p b{color:var(--purple)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{color:var(--grey);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.calc label{display:block;font-size:13px;color:var(--grey);margin-top:8px}
+.calc input,.calc select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.out{margin-top:10px;background:var(--bt);border-radius:10px;padding:10px 12px;font-weight:700;color:var(--blue);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer}
+.chips button[data-v="d"]{background:var(--tt);border-color:var(--teal);color:var(--teal);font-weight:700}
+.chips button[data-v="i"]{background:var(--pt);border-color:var(--purple);color:var(--purple);font-weight:700}
+.chips button.bad{outline:3px solid var(--amber)}
+.dcd{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center}
+.dcd select{min-height:40px;border-radius:8px;border:1.5px solid var(--line);padding:4px 6px;background:#fff}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px}
+.tag.do{background:var(--tt);color:var(--teal)} .tag.co{background:var(--bt);color:var(--blue)} .tag.no{background:var(--pt);color:var(--purple)}
+.big{font-size:30px;font-weight:700;color:var(--teal)}
+.mine{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:10px;padding:10px}
+footer{color:var(--grey);font-size:12px;text-align:center;padding:20px}
+</style>
+<main id="main">
+  <div class="intro"><h2>Acute respiratory distress syndrome</h2>
+  <p>From definition to bedside: what the evidence says now. Each card matches a slide. Tap to answer before the reveal on screen. Nothing you tap is sent anywhere.</p></div>
+  <div id="content"></div>
+  <footer>EoECCN/UEA Critical Care Course · ARDS Study Day · Royal Papworth Hospital<br>Evidence checked November 2026. Teaching material, not a clinical protocol: follow your unit’s guidance.</footer>
+</main>
+
+<script>
+// ---------- content (mirrors the slide deck) ----------
+const S = [
+{id:"define", tab:"Definition", title:"Defining ARDS", sub:"From Berlin 2012 to the 2024 Global definition", cards:[
+ {slide:3, type:"info", title:"How this session works", html:"<ul><li><b>Pause and predict:</b> commit to an answer before the reveal.</li><li><b>Follow one patient:</b> Arthur, 51, from the emergency department to the ECMO referral.</li><li><b>Evidence check:</b> what the UK, European and American guidelines say, and where they disagree.</li></ul>"},
+ {slide:6, type:"tf", title:"True or false?", q:"You can’t diagnose ARDS without an arterial blood gas.", a:false, why:"The Global definition accepts SpO₂/FiO₂ ≤ 315, as long as SpO₂ is 97% or below.", src:"Matthay MA et al. AJRCCM 2024;209:37–47"},
+ {slide:6, type:"tf", q:"A patient on high-flow nasal oxygen can have ARDS.", a:true, why:"Yes, at 30 L/min or more. Under Berlin they needed PEEP or CPAP of at least 5 cmH₂O."},
+ {slide:6, type:"tf", q:"Bilateral opacities must be seen on a chest X-ray or CT.", a:false, why:"Lung ultrasound now counts too, which matters where CT or X-ray is hard to get."},
+ {slide:8, type:"mcq", title:"Berlin vs Global", q:"Why does the Global definition only use SpO₂ when it is 97% or below?", opts:["Pulse oximeters are inaccurate below 97%","Above 97% the oxyhaemoglobin curve is flat, so SpO₂ no longer tracks PaO₂","Patients above 97% are on too little oxygen","It matches the UK oxygen target"], ok:1, why:"Above 97% the curve is flat, so SpO₂ no longer tracks PaO₂. Also check the pleth trace and probe site, and confirm with a gas in people with darker skin, where oximeters can overestimate saturation."},
+ {slide:9, type:"info", title:"Three groups, one syndrome", html:"<div class='grid2'><div class='tile t'><b>Non-intubated</b>HFNO ≥ 30 L/min, or NIV/CPAP ≥ 5 cmH₂O. P/F ≤ 300 mmHg or S/F ≤ 315. No severity grades.</div><div class='tile p'><b>Intubated</b>Mild 200–300 (S/F 235–315)<br>Moderate 100–200 (S/F 148–235)<br>Severe ≤ 100 (S/F ≤ 148)</div></div><div class='tile' style='margin-top:8px'><b>Resource-limited</b>S/F ≤ 315 alone. No PEEP, oxygen flow or device required. Ultrasound can confirm opacities.</div><p class='src'>P/F in mmHg. kPa × 7.5 = mmHg: 300 mmHg = 40 kPa · 200 = 26.7 kPa · 100 = 13.3 kPa.</p>"},
+ {slide:10, type:"calc", calc:"ratio", title:"Work out the ratios"},
+ {slide:10, type:"mcq", title:"Patient A: intubated", q:"PaO₂ 9.0 kPa on FiO₂ 0.6, PEEP 10. How severe?", opts:["Mild","Moderate","Severe","Not ARDS"], ok:1, why:"9.0 ÷ 0.6 = 15 kPa × 7.5 = 112 mmHg: moderate ARDS (100–200 mmHg)."},
+ {slide:10, type:"mcq", title:"Patient B: high-flow 50 L/min", q:"SpO₂ 92% on FiO₂ 0.5, bilateral opacities. Does B meet the definition?", opts:["Yes: non-intubated ARDS","No: S/F is too high","No: needs PEEP","Can’t tell without a gas"], ok:0, why:"92 ÷ 0.5 = 184, which is ≤ 315, with SpO₂ ≤ 97% and flow ≥ 30 L/min: non-intubated ARDS."},
+ {slide:11, type:"info", title:"Common and often missed", html:"<p>LUNG SAFE (459 ICUs, 50 countries): about <b>10%</b> of ICU admissions met ARDS criteria, <b>23%</b> of patients on invasive ventilation. Only about <b>half</b> of mild ARDS was recognised by the treating team.</p><table><tr><th>Berlin severity</th><th>Hospital mortality</th></tr><tr><td>Mild</td><td>27%</td></tr><tr><td>Moderate</td><td>32%</td></tr><tr><td>Severe</td><td>45%</td></tr></table><p class='src'>Bellani G et al. JAMA 2016;315:788–800</p>"}
+]},
+{id:"patho", tab:"Causes", title:"Causes and pathophysiology", sub:"Why the lung fails, and why the ventilator can make it worse", cards:[
+ {slide:13, type:"sort", title:"Direct or indirect?", items:[["Pneumonia","d"],["Pancreatitis","i"],["Aspiration","d"],["Urinary sepsis","i"],["Smoke inhalation","d"],["Massive transfusion","i"],["Lung contusion","d"],["Cardiopulmonary bypass","i"],["Near-drowning","d"],["Burns","i"]], why:"Direct (pulmonary): the insult reaches the alveolus from the airway side. Indirect (extrapulmonary): systemic inflammation reaches the lung through the blood. Pneumonia and non-pulmonary sepsis are the commonest causes."},
+ {slide:14, type:"info", title:"Three overlapping phases", html:"<div class='tile t'><b>Exudative · days 0–7</b>Barrier breaks down, protein-rich fluid fills alveoli, surfactant is lost. <i>Bedside:</i> shunt, refractory hypoxaemia, stiff lungs.</div><div class='tile p' style='margin-top:8px'><b>Proliferative · days 7–21</b>Type II pneumocytes restore surfactant and clear oedema. <i>Bedside:</i> oxygenation improves, weaning becomes possible.</div><div class='tile' style='margin-top:8px'><b>Fibrotic · some, &gt; 3 weeks</b>Fibrosis and remodelling. <i>Bedside:</i> prolonged ventilation, high dead space, worse outcome.</div><p class='src'>Timeframes are approximate and phases overlap.</p>"},
+ {slide:15, type:"mcq", title:"The “baby lung”", q:"Alveoli collapsing and reopening with every breath is called…", opts:["Volutrauma","Barotrauma","Atelectrauma","Biotrauma"], ok:2, why:"Atelectrauma, which adequate PEEP helps prevent. Volutrauma → low tidal volume. Barotrauma → plateau < 30 cmH₂O. Biotrauma → all of the above. Very large breaths on high-flow or NIV can injure the lung too."},
+ {slide:16, type:"info", title:"Two kinds of ARDS", html:"<div class='grid2'><div class='tile p'><b>Hyperinflammatory</b>High IL-6 and sTNFR1, low bicarbonate, more shock. 60-day mortality <b>51%</b>.</div><div class='tile t'><b>Hypoinflammatory</b>Lower markers, fewer organ failures. 60-day mortality <b>28%</b>.</div></div><p class='src'>Reddy K et al. PHIND. Lancet Respir Med 2026 · not yet routine practice</p>"}
+]},
+{id:"evidence", tab:"Evidence", title:"What the evidence says now", sub:"Each treatment, what the guidelines say, and what it means at the bedside", cards:[
+ {slide:19, type:"dcd", title:"Do, consider or don’t?", items:[["6 ml/kg predicted body weight","do"],["Prone ≥ 16 h when P/F < 150 mmHg","do"],["Conservative fluids after resus","do"],["Early call to the ECMO centre","do"],["Higher PEEP, moderate–severe","co"],["Paralysis infusion for 48 h","co"],["Corticosteroids","co"],["High-frequency oscillation","no"],["Prolonged recruitment","no"],["ECCO2R outside a trial","no"],["Routine inhaled nitric oxide","no"],["Beta-agonists to clear oedema","no"]]},
+ {slide:20, type:"reveal", title:"High-flow, CPAP and NIV", q:"What would make you call for help on high-flow?", a:"Rising RR or FiO₂ · falling SpO₂ despite more oxygen · accessory muscles, exhaustion · new confusion · rising lactate. Failing high-flow that delays intubation is linked to higher mortality, so agree escalation criteria up front.", src:"Grasselli G et al. ESICM 2023 · Kang BJ et al. Intensive Care Med 2015"},
+ {slide:21, type:"calc", calc:"pbw", title:"Lung-protective ventilation"},
+ {slide:21, type:"mcq", q:"A man 175 cm tall. Tidal volume at 6 ml/kg?", opts:["About 350 ml","About 424 ml","About 525 ml","It depends on his weight"], ok:1, why:"50 + 0.91 × 22.6 = 70.6 kg → 6 × 70.6 = 424 ml. If he weighs 120 kg, nothing changes: lungs grow with height, not weight.", src:"ARDSNet 2000: mortality 31% with 6 ml/kg vs 40% with 12 ml/kg"},
+ {slide:22, type:"reveal", title:"PEEP and recruitment", q:"PEEP goes from 8 to 14. What do you watch for the next 30 minutes?", a:"Blood pressure and heart rate · SpO₂ response · plateau and driving pressure · tidal volume in pressure modes · signs of pneumothorax.", src:"ALVEOLI 2004: no mortality difference · ART 2017: recruitment with titrated PEEP increased mortality"},
+ {slide:23, type:"mcq", title:"Prone positioning", q:"No better after the first prone session. Has proning failed?", opts:["Yes: stop proning","Not necessarily: the benefit comes from less lung injury, not just better oxygenation"], ok:1, why:"PROSEVA: 28-day mortality 16.0% prone vs 32.8% supine, sessions of at least 16 hours, started early when P/F < 150 mmHg.", src:"Guérin C et al. NEJM 2013;368:2159"},
+ {slide:24, type:"reveal", title:"Proning: what can go wrong?", q:"List everything with the person next to you, then compare.", a:"<b>Airway:</b> tube displacement or kinking. <b>Lines and drains:</b> trace every line. <b>Pressure injury:</b> face, chest, knees, genitals. <b>Eyes:</b> corneal abrasion, keep pressure off the orbits. <b>Feeding:</b> pause before each turn. <b>Instability:</b> desaturation, hypotension, plan for an arrest while prone."},
+ {slide:25, type:"mcq", title:"Neuromuscular blockers", q:"What did the ROSE trial (2019) find with early continuous paralysis?", opts:["Lower mortality","No mortality benefit","Higher mortality","More ventilator-free days"], ok:1, why:"No mortality benefit compared with lighter sedation. Paralysis still makes sense for dyssynchrony that stops lung-protective ventilation, refractory hypoxaemia, or proning. Always sedation first, and train-of-four."},
+ {slide:26, type:"reveal", title:"Resuscitate, then dry out", q:"Day 3. Lactate normal, off noradrenaline, 6 L positive. What do you suggest on the ward round?", a:"Agree a daily balance target, stop maintenance fluids, concentrate infusions, consider diuretics (or fluid removal on RRT), and watch renal function. FACTT: more days off the ventilator, no difference in mortality.", src:"NHLBI ARDS Network (FACTT). NEJM 2006;354:2564"},
+ {slide:27, type:"tf", title:"Steroids are back", q:"ATS 2024 now suggests corticosteroids in ARDS.", a:true, why:"Conditional recommendation, moderate certainty (ATS 2024, SCCM 2024). Still unclear: which drug, what dose, when, how long. WHO advises against in influenza ARDS.", src:"Qadir N et al. AJRCCM 2024"},
+ {slide:28, type:"mcq", title:"How much oxygen? UK-ROX", q:"16,500 ventilated adults. What did a target SpO₂ of 90% (88–92%) do to 90-day mortality?", opts:["Lowered it","No significant difference","Raised it"], ok:1, why:"35.4% vs 34.9%: no significant difference, with 29% less oxygen given. Oximeters can overestimate saturation in darker skin: check a gas before acting on a borderline reading.", src:"Martin DS, Mouncey PR et al. UK-ROX. JAMA 2025"},
+ {slide:29, type:"tf", title:"Myth or evidence?", q:"Inhaled nitric oxide improves survival in ARDS.", a:false, why:"Oxygenation improves briefly; survival doesn’t. Rescue only, while you arrange ECMO."},
+ {slide:29, type:"tf", q:"Salbutamol helps clear lung oedema in ARDS.", a:false, why:"Beta-agonists probably increase mortality in ARDS (BALTI-2; Cochrane 2019)."},
+ {slide:30, type:"info", title:"VV-ECMO: refer early", html:"<ul><li><b>CESAR 2009 (UK):</b> referral to an ECMO centre, 63% vs 47% survived without severe disability.</li><li><b>EOLIA 2018:</b> 60-day mortality 35% vs 46%, not significant, but 28% of controls crossed over.</li><li><b>UK referral:</b> potentially reversible severe respiratory failure plus Murray score ≥ 3, or uncompensated hypercapnia with pH &lt; 7.20 despite optimal care.</li><li>Refer through the national online ECMO referral portal, then consultant to consultant. Centres advise on optimisation, not only acceptance.</li></ul>"}
+]},
+{id:"arthur", tab:"Arthur", title:"Case: Arthur, 51", sub:"From the emergency department to ECMO referral (fictional case)", cards:[
+ {slide:32, type:"reveal", title:"Meet Arthur · ED, 14:00", pre:"<p>Five days of cough and fever, now acutely short of breath. RR 28, accessory muscles, SpO₂ 90% on 15 L non-rebreather, crackles both bases. HR 105, BP 104/62, CRT 4 s. GCS 13, T 38.5 °C. Height 157 cm, predicted body weight 54 kg.</p><table><tr><th>Gas</th><th></th></tr><tr><td>pH</td><td>7.23</td></tr><tr><td>PaO₂</td><td>8.6 kPa</td></tr><tr><td>PaCO₂</td><td>7.5 kPa</td></tr><tr><td>Lactate</td><td>3.1 mmol/L</td></tr></table>", q:"What investigations do you want, and what support would you start now?", a:"CXR, lung ultrasound, cultures, respiratory viral PCR, urinary antigens, bloods, ECG and echo. Move from the non-rebreather to high-flow with a clear escalation plan. Rising CO₂ in a tiring patient is a red flag."},
+ {slide:33, type:"mcq", title:"Does Arthur have ARDS yet?", q:"Bilateral opacities, normal echo, pneumonia, on a 15 L non-rebreather. Does he formally meet the Global definition?", opts:["Yes","Not yet"], ok:1, why:"Not yet: outside resource-limited settings he needs high-flow ≥ 30 L/min, CPAP/NIV or PEEP, and on a non-rebreather his FiO₂ is unknown. Put him on high-flow and the ratio and escalation plan become clear."},
+ {slide:34, type:"mcq", title:"Check the settings · ICU, 2 h after intubation", pre:"<p>Pressure control · tidal volume 380 ml · rate 15 · PEEP 5 · FiO₂ 1.0 · pH 7.23, PaO₂ 8.4 kPa, PaCO₂ 6.9 kPa.</p>", q:"What is his P/F ratio and severity?", opts:["8.4 kPa (63 mmHg): severe","16.8 kPa: moderate","84 mmHg: moderate"], ok:0, why:"8.4 ÷ 1.0 = 8.4 kPa × 7.5 = 63 mmHg: severe."},
+ {slide:34, type:"mcq", q:"Is 380 ml lung-protective at 54 kg predicted body weight?", opts:["Yes, it’s 6 ml/kg","No, it’s 7 ml/kg: target 324 ml"], ok:1, why:"380 ÷ 54 = 7 ml/kg. At 6 ml/kg the target is 324 ml. Also question PEEP 5 on FiO₂ 1.0, a rate of 15 with pH 7.23, and no plateau pressure recorded."},
+ {slide:35, type:"reveal", title:"What would you suggest?", q:"Write down three things before the reveal.", a:"<ul><li>Tidal volume to 324 ml; check plateau &lt; 30</li><li>Higher PEEP trial; watch BP and SpO₂</li><li>Prone now: P/F well below 150 mmHg</li><li>Neuromuscular blocker if dyssynchronous</li><li>Antimicrobials, cultures, steroid decision</li><li>Early call to the ECMO centre for advice</li></ul>"},
+ {slide:36, type:"reveal", title:"Spot the problems · 24 h later, after 16 h prone", pre:"<p>Pressure control, paralysed · peak ≈ plateau 37, PEEP 10 · tidal volume 460 ml · rate 35 · FiO₂ 1.0 · compliance 17 · pH 7.18, PaCO₂ 8.2 kPa · PaO₂ 8.1 kPa · opacities in all 4 quadrants.</p>", q:"Find four problems.", a:"<ol><li>460 ml is 8.5 ml/kg: above the protective range</li><li>Driving pressure 27 cmH₂O, well above the ~15 linked to worse survival</li><li>P/F 8.1 kPa (61 mmHg) on FiO₂ 1.0, despite proning</li><li>pH 7.18 at a rate of 35: uncompensated hypercapnia</li></ol>Why has volume risen in pressure control? Paralysis and proning changed his mechanics, so the same pressure delivers more volume."},
+ {slide:37, type:"calc", calc:"murray", title:"Arthur’s Murray score"},
+ {slide:38, type:"reveal", title:"Preparing the referral", q:"The retrieval team is 90 minutes away. What does the bedside nurse get ready?", a:"Cannulation sites free (right neck, both groins), lines and drains labelled · blood cross-matched, recent clotting and gas, notes and imaging copied · family updated and present if possible, their questions written down."}
+]},
+{id:"quiz", tab:"Quiz", title:"Quick-fire quiz", sub:"Five to finish", cards:[
+ {slide:39, type:"mcq", q:"High-flow 50 L/min, SpO₂ 94% on FiO₂ 0.4, bilateral opacities. ARDS?", opts:["Yes: S/F 235, non-intubated ARDS","No: S/F too high","No: needs a gas"], ok:0, why:"94 ÷ 0.4 = 235, which is ≤ 315: non-intubated ARDS."},
+ {slide:39, type:"mcq", q:"Tidal volume at 6 ml/kg for a woman 160 cm tall?", opts:["About 270 ml","About 314 ml","About 380 ml"], ok:1, why:"PBW 45.5 + 0.91 × 7.6 = 52.4 kg → 314 ml."},
+ {slide:39, type:"mcq", q:"Minimum prone session length recommended by ESICM?", opts:["8 hours","12 hours","At least 16 consecutive hours"], ok:2, why:"At least 16 consecutive hours."},
+ {slide:39, type:"mcq", q:"What did UK-ROX find with an SpO₂ target of 90%?", opts:["Lower mortality","No difference in 90-day mortality, with less oxygen","More harm"], ok:1, why:"No difference in 90-day mortality, with 29% less oxygen."},
+ {slide:39, type:"mcq", q:"Which therapy does ESICM strongly advise against outside a trial?", opts:["Proning","ECCO2R","High-flow nasal oxygen"], ok:1, why:"ECCO2R (and prolonged recruitment manoeuvres)."}
+]},
+{id:"actions", tab:"Take home", title:"Ten bedside actions", sub:"For your next shift", cards:[
+ {slide:40, type:"pick", title:"Pick one you’ll do differently", items:["Measure height; work out PBW and target volume","Check plateau and driving pressure each shift","Chart P/F or S/F and escalate the trend","Agree an SpO₂ range; check gases in darker skin","Prone early, for ≥ 16 h, with a checklist","Sedation before paralysis; train-of-four","Set a daily fluid balance target","Ask: steroids, antimicrobials, source?","Prompt an early ECMO centre conversation","Keep the family informed; plan rehabilitation"]},
+ {slide:41, type:"info", title:"Key sources", html:"<ul style='font-size:14px'><li>Matthay MA et al. Global definition of ARDS. AJRCCM 2024;209:37–47</li><li>Grasselli G et al. ESICM guidelines on ARDS. Intensive Care Med 2023;49:727–759</li><li>Qadir N et al. ATS guideline update. AJRCCM 2024;209:24–36</li><li>Griffiths MJD et al. FICM/ICS guidelines. BMJ Open Resp Res 2019;6:e000420</li><li>Bellani G et al. LUNG SAFE. JAMA 2016;315:788–800</li><li>ARDS Network. NEJM 2000;342:1301–1308</li><li>Guérin C et al. PROSEVA. NEJM 2013;368:2159–2168</li><li>PETAL (ROSE). NEJM 2019 · FACTT. NEJM 2006</li><li>Martin DS et al. UK-ROX. JAMA 2025;334:398–408</li><li>Peek GJ et al. CESAR. Lancet 2009 · Combes A et al. EOLIA. NEJM 2018</li></ul>"}
+]}
+];
+</script>
+<script>
+const $ = s => document.querySelector(s);
+const content = $('#content');
+let score = 0, tried = 0;
+function tally(ok){ tried++; if(ok) score++; $('#score').textContent = score; $('#tried').textContent = tried; }
+function el(tag, cls, html){ const e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
+
+function card(c){
+  const d = el('div','card');
+  d.appendChild(el('div','slide','Slide ' + c.slide));
+  if(c.title) d.appendChild(el('h3','',c.title));
+  if(c.pre) d.appendChild(el('div','',c.pre));
+  const ans = el('div','ans');
+  const fill = (ok, label) => { ans.innerHTML = (label ? `<b class="${ok?'v-ok':'v-no'}">${label}</b> ` : '') + (c.why||c.a||'') + (c.src?`<div class="src">${c.src}</div>`:''); ans.classList.add('show'); };
+  if(c.type==='info'){ d.appendChild(el('div','',c.html)); }
+  if(c.type==='tf' || c.type==='mcq'){
+    d.appendChild(el('div','q',c.q));
+    const opts = c.type==='tf' ? ['True','False'] : c.opts, ok = c.type==='tf' ? (c.a?0:1) : c.ok;
+    const box = el('div','opts'+(opts.length===2 && opts.every(o=>o.length<12)?' two':''));
+    opts.forEach((o,i)=>{ const b = el('button','',o); b.type='button';
+      b.onclick=()=>{ [...box.children].forEach((x,k)=>{ x.disabled=true; if(k===ok) x.classList.add('right'); }); if(i!==ok) b.classList.add('wrong'); tally(i===ok); fill(i===ok, i===ok?'Correct.':'Not quite.'); };
+      box.appendChild(b); });
+    d.appendChild(box); d.appendChild(ans);
+  }
+  if(c.type==='reveal'){
+    d.appendChild(el('div','q',c.q));
+    const b = el('button','btn','Show answer'); b.type='button';
+    b.onclick=()=>{ b.remove(); fill(true,''); };
+    d.appendChild(b); d.appendChild(ans);
+  }
+  if(c.type==='sort'){
+    d.appendChild(el('div','q','Tap each cause: once for direct (pulmonary), twice for indirect (extrapulmonary).'));
+    const chips = el('div','chips');
+    c.items.forEach(([n,v])=>{ const b = el('button','',n); b.type='button'; b.dataset.k=v; b.dataset.v='';
+      b.onclick=()=>{ b.dataset.v = b.dataset.v===''?'d':b.dataset.v==='d'?'i':''; b.textContent = n + (b.dataset.v==='d'?' · direct':b.dataset.v==='i'?' · indirect':''); b.classList.remove('bad'); };
+      chips.appendChild(b); });
+    d.appendChild(chips);
+    const chk = el('button','btn','Check my sort'); chk.type='button'; chk.style.marginTop='10px';
+    chk.onclick=()=>{ let right=0; [...chips.children].forEach(b=>{ const good=b.dataset.v===b.dataset.k; if(good) right++; else b.classList.add('bad'); });
+      ans.innerHTML = `<b class="${right===c.items.length?'v-ok':'v-no'}">${right} of ${c.items.length} right.</b> ` + c.why + '<br>Direct: pneumonia, aspiration, smoke inhalation, lung contusion, near-drowning. Indirect: pancreatitis, urinary sepsis, massive transfusion, cardiopulmonary bypass, burns.'; ans.classList.add('show'); };
+    d.appendChild(chk); d.appendChild(ans);
+  }
+  if(c.type==='dcd'){
+    d.appendChild(el('div','q','Call each one before the reveal on screen.'));
+    const g = el('div','dcd'); const sels=[];
+    c.items.forEach(([n,v])=>{ g.appendChild(el('div','',n)); const s=el('select'); s.innerHTML='<option value="">Choose</option><option value="do">Do</option><option value="co">Consider</option><option value="no">Don’t</option>'; s.dataset.k=v; sels.push(s); g.appendChild(s); });
+    d.appendChild(g);
+    const chk = el('button','btn','Reveal the answers'); chk.type='button'; chk.style.marginTop='10px';
+    const L = {do:'Do',co:'Consider',no:'Don’t'};
+    chk.onclick=()=>{ let r=0; sels.forEach(s=>{ if(s.value===s.dataset.k) r++; const t=el('span','tag '+s.dataset.k,L[s.dataset.k]); s.replaceWith(t); });
+      ans.innerHTML=`<b class="v-ok">${r} of ${c.items.length} matched.</b> Expect disagreement on steroids and paralysis: the guidelines disagree too. “Consider” means a decision for this patient, not a default.`; ans.classList.add('show'); chk.remove(); };
+    d.appendChild(chk); d.appendChild(ans);
+  }
+  if(c.type==='pick'){
+    const box = el('div','opts');
+    let saved=''; try{ saved = localStorage.getItem('ards-action')||''; }catch(e){}
+    c.items.forEach((t,i)=>{ const b=el('button','',`${i+1}. ${t}`); b.type='button'; if(saved===t) b.classList.add('right');
+      b.onclick=()=>{ [...box.children].forEach(x=>x.classList.remove('right')); b.classList.add('right'); try{ localStorage.setItem('ards-action',t); }catch(e){} };
+      box.appendChild(b); });
+    d.appendChild(box);
+    d.appendChild(el('p','src','Your choice stays on this phone only. Say it out loud or write it on a sticky note.'));
+  }
+  if(c.type==='calc') d.appendChild(calc(c.calc));
+  return d;
+}
+
+function sev(mmHg, intub){ if(mmHg>300) return 'Above the ARDS threshold (> 300 mmHg)'; if(!intub) return 'Meets the oxygenation criterion (no severity grades if not intubated)'; return mmHg>200?'Mild ARDS (200–300)':mmHg>100?'Moderate ARDS (100–200)':'Severe ARDS (≤ 100)'; }
+function calc(kind){
+  const w = el('div','calc');
+  if(kind==='ratio'){
+    w.innerHTML = `<div class="q">P/F and S/F calculator</div>
+    <div class="row"><div><label>PaO₂ (kPa)</label><input id="c-pao2" inputmode="decimal" placeholder="e.g. 9.0"></div>
+    <div><label>FiO₂ (decimal or %)</label><input id="c-fio2" inputmode="decimal" placeholder="e.g. 0.6"></div></div>
+    <div class="row"><div><label>SpO₂ (%)</label><input id="c-spo2" inputmode="decimal" placeholder="e.g. 92"></div>
+    <div><label>Intubated?</label><select id="c-int"><option value="1">Yes</option><option value="0">No</option></select></div></div>
+    <div class="out" id="c-out">Enter FiO₂ plus a PaO₂ or SpO₂.</div>`;
+    const go=()=>{ let f=parseFloat(w.querySelector('#c-fio2').value); if(f>1) f=f/100; const p=parseFloat(w.querySelector('#c-pao2').value), s=parseFloat(w.querySelector('#c-spo2').value), intub=w.querySelector('#c-int').value==='1';
+      const out=[]; if(!(f>0.2&&f<=1)){ w.querySelector('#c-out').textContent='Enter FiO₂ between 0.21 and 1.0 (or 21–100%).'; return; }
+      if(p>0){ const k=p/f, m=k*7.5; out.push(`P/F ${k.toFixed(1)} kPa = ${Math.round(m)} mmHg · ${sev(m,intub)}`); }
+      if(s>0){ const r=s/f; out.push(s>97?`S/F ${Math.round(r)}, but SpO₂ is above 97%, so it can’t be used`:`S/F ${Math.round(r)} · ${r<=315?(intub?(r>235?'mild range':r>148?'moderate range':'severe range'):'meets ≤ 315'):'above 315'}`); }
+      w.querySelector('#c-out').innerHTML = out.length?out.join('<br>'):'Enter a PaO₂ or SpO₂.'; };
+    w.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',go));
+  }
+  if(kind==='pbw'){
+    w.innerHTML = `<div class="q">Predicted body weight and target tidal volume</div>
+    <div class="row"><div><label>Height (cm)</label><input id="p-h" inputmode="decimal" placeholder="e.g. 175"></div>
+    <div><label>Sex</label><select id="p-s"><option value="m">Male</option><option value="f">Female</option></select></div></div>
+    <div class="out" id="p-out">Enter a height.</div>
+    <p class="src">Male 50 + 0.91 × (height − 152.4) · Female 45.5 + 0.91 × (height − 152.4) · plateau &lt; 30 cmH₂O</p>`;
+    const go=()=>{ const h=parseFloat(w.querySelector('#p-h').value), m=w.querySelector('#p-s').value==='m'; if(!(h>120&&h<230)){ w.querySelector('#p-out').textContent='Enter a height between 120 and 230 cm.'; return; }
+      const pbw=(m?50:45.5)+0.91*(h-152.4); w.querySelector('#p-out').innerHTML=`PBW ${pbw.toFixed(1)} kg<br>4 ml/kg ${Math.round(4*pbw)} · <span style="color:var(--teal)">6 ml/kg ${Math.round(6*pbw)} ml</span> · 8 ml/kg ${Math.round(8*pbw)}`; };
+    w.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',go));
+  }
+  if(kind==='murray'){
+    const rows=[["P/F (kPa)",["≥ 40","30–39.9","23.3–29.9","13.3–23.2","< 13.3"]],["CXR quadrants",["0","1","2","3","4"]],["PEEP (cmH₂O)",["≤ 5","6–8","9–11","12–14","≥ 15"]],["Compliance (ml/cmH₂O)",["≥ 80","60–79","40–59","20–39","≤ 19"]]];
+    w.innerHTML = `<div class="q">Arthur now: P/F 8.1 kPa · 4 quadrants · PEEP 10 · compliance 17. Score each component.</div>` +
+      rows.map((r,i)=>`<label>${r[0]}</label><select data-m="${i}"><option value="">Choose</option>${r[1].map((t,k)=>`<option value="${k}">${k} · ${t}</option>`).join('')}</select>`).join('') +
+      `<div class="out" id="m-out">Score all four.</div>`;
+    const go=()=>{ const v=[...w.querySelectorAll('[data-m]')].map(s=>s.value); if(v.some(x=>x==='')){ w.querySelector('#m-out').textContent='Score all four.'; return; }
+      const t=v.reduce((a,b)=>a+ +b,0), sc=t/4; const right=v.join()==='4,4,2,4';
+      w.querySelector('#m-out').innerHTML=`${t} ÷ 4 = <span class="big">${sc.toFixed(2).replace(/0$/,'')}</span> ${sc>=3?'· meets the UK referral threshold (≥ 3)':''}<br><span style="font-weight:400;color:var(--ink)">${right?'Matches the answer: 4 + 4 + 2 + 4 = 14 ÷ 4 = 3.5.':'Check: the answer is 4 + 4 + 2 + 4 = 14 ÷ 4 = 3.5.'} He also has uncompensated hypercapnia (pH 7.18 at a rate of 35).</span>`; };
+    w.querySelectorAll('select').forEach(s=>s.addEventListener('change',go));
+  }
+  return w;
+}
+
+const tabs = $('#tabs');
+S.forEach(sec=>{
+  const s = el('section','sec'); s.id = sec.id;
+  s.appendChild(el('h2','',sec.title)); s.appendChild(el('p','sub',sec.sub));
+  sec.cards.forEach(c=>s.appendChild(card(c)));
+  content.appendChild(s);
+  const a = el('a','',sec.tab); a.href = '#'+sec.id; tabs.appendChild(a);
+});
+let lastOn='';
+function markTab(){ let cur=S[0].id; document.querySelectorAll('.sec').forEach(x=>{ if(x.getBoundingClientRect().top<150) cur=x.id; });
+  if(cur===lastOn) return; lastOn=cur; [...tabs.children].forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+cur)); const on=tabs.querySelector('.on'); if(on) tabs.scrollTo({left:on.offsetLeft-16,behavior:'smooth'}); }
+addEventListener('scroll',markTab,{passive:true}); markTab();
+</script>
+</body>
+</html>

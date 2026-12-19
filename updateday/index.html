@@ -33,7 +33,8 @@ input[type=text]{font:inherit;font-size:1.2em;padding:12px;border-radius:10px;bo
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .opt{display:flex;align-items:center;gap:12px;border:0;border-radius:12px;padding:16px;color:#fff;font:inherit;font-weight:700;font-size:clamp(15px,2vw,24px);text-align:left;min-height:72px;cursor:pointer}
 .opt .sh{font-size:1.6em;min-width:1.4em;text-align:center}
-.o0{background:var(--A)}.o1{background:var(--B)}.o2{background:var(--C);color:#1b1500}.o3{background:var(--D)}
+.o0{background:var(--A)}.o1{background:var(--B)}.o2{background:var(--C);color:#1b1500}.o3{background:var(--D)}.o4{background:#7c5cd6}.o5{background:#0f8fa3}
+.lock{display:block;width:100%;margin:14px 0}
 .opt.dim{opacity:.28}
 .opt.ok{outline:6px solid #fff;box-shadow:0 0 30px #fff8}
 .opt.sel{outline:5px dashed #fff}
@@ -85,7 +86,8 @@ details summary{cursor:pointer;color:var(--cyan);font-weight:700}
 /* ---------- Settings you may want to change ---------- */
 const DEFAULT_FIREBASE_URL = "https://ecmo-sim-85ddc-default-rtdb.europe-west1.firebasedatabase.app";     // e.g. "https://your-project-default-rtdb.europe-west1.firebasedatabase.app"
 const ROOM_PREFIX = "updateday";     // top-level node in the database
-const DEFAULT_TIME = 20;             // seconds per question
+const DEFAULT_TIME = 20;
+const DEFAULT_PUBLIC_URL = "https://live.simulatorsforwork.co.uk/updateday/";             // seconds per question
 
 /* ---------- Rounds and questions ---------- */
 const ROUNDS = [
@@ -96,7 +98,7 @@ const ROUNDS = [
 ];
 
 /* ----- visual helpers ----- */
-const SH = ["▲","●","■","◆"], LT = ["A","B","C","D"];
+const SH = ["▲","●","■","◆","★","✚"], LT = ["A","B","C","D","E","F"];
 
 function pts(arr,x0){return arr.map(p=>`${p[0]+x0},${p[1]}`).join(" ");}
 function ecgPath(lost){
@@ -289,8 +291,127 @@ const QS = [
  o:["Within 30 minutes","Within 2 hours","Within 6 hours","Before the next morning's round"],a:0,
  why:"Chest X-ray within 30 minutes. Before the patient goes to the ward the Surgical Team reviews and documents the film. Escalate anything unexpected.",src:"DN925 v2.0"}
 ];
+/* ===== EXPERT LEVEL (lvl 2): case-based, calculations, select-all-that-apply ===== */
+const QX = [
+/* IABP */
+{id:"xi1",round:"iabp",type:"multi",t:30,
+ q:"Which of these are part of the hourly IABP console check in DN987? Select all that apply.",
+ o:["Trigger","Ratio","Battery level","Pressure bag at 300 mmHg","Daily weight","Connections secure"],a:[0,1,3,5],
+ why:"Hourly console: trigger, ratio, % augmentation, pressure bag at 300 mmHg, ECG and or arterial trace displayed, connections secure. Battery is checked each shift and after transfer, not hourly.",src:"DN987 v1"},
+{id:"xi2",round:"iabp",type:"mcq",t:25,
+ q:"Weaning: the patient is stable at minimum augmentation at 11:30. You return to 100% and stop heparin at 11:30. What is the earliest the balloon can be removed?",
+ o:["11:30","12:30","13:30","14:30"],a:2,
+ why:"Stable: back to 100%, stop heparin, remove after 2 hours. Heparin must be off at least 2 hours before removal. Never leave on standby or below 1:3.",src:"DN987 v1"},
+{id:"xi3",round:"iabp",type:"mcq",t:30,
+ q:"You find the IABP in standby. The patient sat up about 14 minutes ago and nobody noticed. What now?",
+ o:["Lie the patient back and restart at 1:1 straight away","Restart at 1:3 and build up again","Escalate: stationary over 10 minutes means the balloon needs to be removed, so do not simply restart","Leave it in standby until the consultant asks for it to be restarted"],a:2,
+ why:"Do not restart unless you know how long it has stopped, and a balloon stationary over 10 minutes needs to be removed. Lie the patient back (45° or less) and escalate to the medical team.",src:"DN987 v1",vis:()=>consoleSVG("standby",false)},
+{id:"xi4",round:"iabp",type:"mcq",t:25,
+ q:"The patient is bleeding and the surgeon does not want the APTT at 1.5 to 2.5. What does DN987 say if anticoagulation is too high risk?",
+ o:["Standby until the bleeding settles","1:1 with full augmentation until senior advice","Reduce to 1:3 to lower the thrombosis risk","Remove the balloon immediately"],a:1,
+ why:"APTT 1.5 to 2.5 unless contraindicated, for example bleeding. If too high risk: 1:1 with full augmentation until senior advice.",src:"DN987 v1"},
+{id:"xi5",round:"iabp",type:"multi",t:30,
+ q:"VF arrest with the IABP running. Select all that are right.",
+ o:["No need to disconnect to defibrillate","Stand clear of the IABP and console","Switch to pressure trigger","Put it on standby immediately","Note the time if it is put on standby at consultant request","Disconnect the console from the mains"],a:[0,1,2,4],
+ why:"No need to disconnect to defibrillate, stand clear of the IABP and console, set to pressure trigger. Standby only at consultant request, and note the time.",src:"DN987 v1"},
+{id:"xi6",round:"iabp",type:"multi",t:30,
+ q:"Blood in the helium line. Select all the actions in DN987.",
+ o:["Clamp","Call the medical team and perfusion","Flush the line and restart","Stop anticoagulation","Remove promptly","Standby and observe"],a:[0,1,3,4],
+ why:"Clamp, call the medical team and perfusion, stop anticoagulation, remove promptly.",src:"DN987 v1",vis:r=>consoleSVG("blood",r)},
+{id:"xi7",round:"iabp",type:"mcq",t:30,
+ q:"Which describes the care after IABP removal?",
+ o:["Flat with leg straight 3 hours, then 45° for 2 hours, then supervised mobilising. Both legs hourly for 6 hours, 2 hourly for 6, then 4 hourly","Flat 2 hours, then 45° for 3 hours, then supervised mobilising. Both legs hourly for 6 hours, 2 hourly for 6, then 4 hourly","Flat 3 hours, then 45° for 2 hours, then free mobilising. Both legs hourly for 12 hours","Flat 3 hours, then 45° for 2 hours, then supervised mobilising. Both legs 4 hourly from the start"],a:0,
+ why:"Flat with the leg straight 3 hours, 45° for 2 hours, then supervised mobilising. Both legs hourly for 6 hours, 2 hourly for the next 6, then 4 hourly. Pressure is held for 20 minutes (10 with a Femstop).",src:"DN987 v1"},
+/* STROKE */
+{id:"xs1",round:"stroke",type:"mcq",t:25,
+ q:"A patient is intubated, not obeying commands, and has new left-sided weakness on stimulation. What about the NIHSS?",
+ o:["Skip it without comment","Score it anyway and record it on the EPR","Discuss whether NIHSS is appropriate and document why, and carry on with the other first actions","Wait until the patient is extubated"],a:2,
+ why:"Intubated and not obeying: discuss whether NIHSS is appropriate and document why. Time, glucose, observations, scan and referral still go ahead.",src:"DN925 v2.0; DN467 v7 (under review)"},
+{id:"xs2",round:"stroke",type:"mcq",t:25,
+ q:"Ischaemic stroke, last seen well 6 hours ago, CT has excluded haemorrhage. Is thrombolysis still possible?",
+ o:["No, there is a hard cut-off at 4.5 hours","Possibly: normally under 4.5 hours but can extend to 9, decided with the CUH stroke team and RPH consultant","Yes, give it on CCA now","No, thrombectomy must be done first"],a:1,
+ why:"Thrombolysis is normally under 4.5 hours from onset (can extend to 9), with haemorrhage excluded first. It is decided with the CUH stroke team and RPH consultant, and given at CUH.",src:"DN467 v7 (under review)"},
+{id:"xs3",round:"stroke",type:"multi",t:30,
+ q:"Haemorrhagic stroke. Select all that apply.",
+ o:["No anticoagulants or antiplatelets","Reverse anticoagulation","Thrombolysis within 4.5 hours","SBP 130 to 139 mmHg","Discuss with haematology","SBP below 100 mmHg"],a:[0,1,3,4],
+ why:"No anticoagulants or antiplatelets, reverse anticoagulation, discuss with haematology, SBP 130 to 139 mmHg. Stroke and neurosurgery teams at CUH.",src:"DN467 v7 (under review)"},
+{id:"xs4",round:"stroke",type:"multi",t:30,
+ q:"Ongoing nursing care after a stroke. Select all that are correct.",
+ o:["Glucose 6 to 10 mmol/L","Treat temperature above 38.5°C","Continuous ECG for 48 hours","Nothing oral until swallow confirmed safe","Neuro obs 4 hourly on ICU","SpO2 below 95%: find the cause and give oxygen"],a:[0,2,3,5],
+ why:"Glucose 6 to 10, treat temperature above 37.5°C, continuous ECG 48 hours, nothing oral until swallow is safe (screen within 4 hours of extubation or diagnosis), neuro obs hourly on ICU for a minimum of 4 hours, SpO2 below 95%: find cause, give oxygen.",src:"DN467 v7 (under review)"},
+{id:"xs5",round:"stroke",type:"mcq",t:25,
+ q:"It is 19:30 on a Wednesday. How do you reach radiology for an urgent CT head?",
+ o:["Radiology Duty Consultant on 86877","Via the switchboard. 86877 only covers Monday to Friday, 8am to 6pm","Book on the EPR and wait for a call","Send the bloods first and ring when they are back"],a:1,
+ why:"The Radiology Duty Consultant (86877) is Monday to Friday, 8am to 6pm. Otherwise go via the switchboard. Bloods are sent but must not delay the CT.",src:"DN467 v7 (under review)"},
+{id:"xs6",round:"stroke",type:"mcq",t:30,
+ q:"Suspected basilar occlusion, last seen well 10 hours ago. What is right?",
+ o:["Still possible: basilar and vertebral thrombectomy is under 12 hours, needing CT head and CT angiogram head and neck and an airway trained escort from CCA","No, thrombectomy is limited to 4.5 hours","No, thrombolysis must be completed first","Yes, go straight to CUH without imaging"],a:0,
+ why:"Thrombectomy needs CT head and CT angiogram head and neck, at CUH (or Royal London out of hours on some weeks). Basilar and vertebral: under 12 hours. Airway trained escort from CCA.",src:"DN467 v7 (under review)"},
+/* BLEEDING */
+{id:"xb1",round:"bleed",type:"mcq",t:30,
+ q:"Which patient is above the excessive drainage threshold?",
+ o:["62 kg, hour 1, 170 mL in the hour","110 kg, hour 3, 200 mL in the hour","95 kg, hour 7, 100 mL in the hour","70 kg, hour 2, 130 mL in the hour"],a:2,
+ why:"Hour 1 is 3 mL/kg/hour (62 kg: 186, so 170 is fine). Hours 2 to 4 is 2 mL/kg/hour (110 kg: 220, 70 kg: 140, both fine). Hours 5 to 12 is 1 mL/kg/hour: 95 kg gives 95, and 100 is above it.",src:"DN925 v2.0"},
+{id:"xb2",round:"bleed",type:"multi",t:30,
+ q:"Bleeding patient: platelets 85, fibrinogen 1.3 g/L, PT 24 s, ACT 12% above pre-op. Select all the actions in the table.",
+ o:["1 pool platelets","2 pools cryoprecipitate","FFP 15 mL/kg","Protamine 50 mg, then recheck","Wait for ROTEM before giving anything","Transfuse red cells now"],a:[0,1,2,3],
+ why:"Platelets below 100: 1 pool. Fibrinogen below 1.5: 2 pools cryo. PT above 21 s: FFP 15 mL/kg. ACT more than 10% above pre-op: protamine 50 mg, then recheck. Red cells are for Hb below 80 g/L.",src:"DN925 v2.0 appendix 3"},
+{id:"xb3",round:"bleed",type:"mcq",t:25,
+ q:"APTT is 55 s and TT is 20 s. What does the table say?",
+ o:["Protamine 50 mg","FFP 15 mL/kg","2 pools cryoprecipitate","No action, TT is normal"],a:1,
+ why:"APTT above 48 s with TT below 24 s: FFP 15 mL/kg. With TT above 24 s it would be protamine 50 mg.",src:"DN925 v2.0 appendix 3"},
+{id:"xb4",round:"bleed",type:"mcq",t:25,
+ q:"Two protocol-led interventions have been given and there is no expected progress. Who do you escalate to?",
+ o:["The Duty Intensivist only","The Operating or On-call Surgeon only","Both the Duty Intensivist and the Operating or On-call Surgeon","The on-call haematologist only"],a:2,
+ why:"Two-intervention rule: no expected progress after two protocol-led interventions means escalate to both the Duty Intensivist and the Operating or On-call Surgeon.",src:"DN925 v2.0"},
+{id:"xb5",round:"bleed",type:"mcq",t:25,
+ q:"A bleeding patient has Hb 76 g/L. It is not a major haemorrhage. What do you give?",
+ o:["One unit of red cells, then reassess","Two units together","Wait for the ROTEM","Activate Code Red automatically"],a:0,
+ why:"Transfusion trigger when bleeding: Hb 80 g/L, one unit at a time unless major haemorrhage.",src:"DN925 v2.0"},
+{id:"xb6",round:"bleed",type:"multi",t:30,
+ q:"Select all the good reasons to send a ROTEM.",
+ o:["Bleeding above threshold","Code Red, to guide FFP, platelets and cryo","Advised by the surgical or anaesthetic team","Routine test on admission","Drains within limits and patient stable","Repeat before the last treatment has been given"],a:[0,1,2],
+ why:"Good reasons: bleeding above threshold, Code Red, or advice from the surgical or anaesthetic team. Stop and think when drains are within limits, it is routine, it repeats before treatment is given, or nobody will act on it.",src:"DN925 v2.0"},
+{id:"xb7",round:"bleed",type:"mcq",t:25,
+ q:"FFP is indicated at 15 mL/kg. What volume for an 80 kg patient?",
+ o:["800 mL","1000 mL","1200 mL","1500 mL"],a:2,
+ why:"15 mL/kg × 80 kg = 1200 mL.",src:"DN925 v2.0 appendix 3"},
+/* CHEST DRAINS */
+{id:"xd1",round:"drain",type:"mcq",t:30,
+ q:"Patient D. Would you remove the drains?",
+ o:["Eligible: all three criteria met","Not eligible: total volume too high","Not eligible: rate criterion failed","Not eligible: air leak"],a:0,
+ why:"Total 147 mL (under 150). One hour is above 50 mL (52), but the criterion is no consecutive periods above 50, so a single one is fine. No air leak. Then weigh up the patient and the operation.",src:"DN925 v2.0 (single-period reading to confirm)",
+ vis:()=>drainTable("Patient D",[20,52,10,30,25,10],false)},
+{id:"xd2",round:"drain",type:"mcq",t:30,
+ q:"Patient E. Would you remove the drains?",
+ o:["Eligible: all three criteria met","Not eligible: total volume too high","Not eligible: rate criterion failed","Not eligible: air leak"],a:1,
+ why:"Total is exactly 150 mL and the criterion is less than 150 mL over the last 6 hours, so it is not met.",src:"DN925 v2.0",
+ vis:()=>drainTable("Patient E",[25,25,25,25,25,25],false)},
+{id:"xd3",round:"drain",type:"mcq",t:30,
+ q:"Patient F. Would you remove the drains?",
+ o:["Eligible: all three criteria met","Not eligible: total volume too high","Not eligible: rate criterion failed","Not eligible: air leak"],a:1,
+ why:"Total 200 mL is over 150. The rate criterion is met (50 mL/hour is not above 50), and there is no leak, but volume fails.",src:"DN925 v2.0",
+ vis:()=>drainTable("Patient F",[45,48,50,30,22,5],false)},
+{id:"xd4",round:"drain",type:"mcq",t:30,
+ q:"Patient G. Would you remove the drains?",
+ o:["Eligible: all three criteria met","Not eligible: total volume too high","Not eligible: rate criterion failed","Not eligible: air leak"],a:2,
+ why:"Total 135 mL is under 150, but the last two hours (55 then 60) are consecutive periods above 50 mL/hour. The recent rise fails the rate criterion.",src:"DN925 v2.0",
+ vis:()=>drainTable("Patient G",[5,5,5,5,55,60],false)},
+{id:"xd5",round:"drain",type:"multi",t:30,
+ q:"Drain removal and aftercare. Select all that are correct.",
+ o:["Chest X-ray within 30 minutes","Surgical Team reviews and documents the film before the patient goes to the ward","Chest X-ray within 4 hours","Authorised by the ERU CSSN or Surgical Team before removal","The nurse in charge alone documents the film review","Escalate anything unexpected on the film"],a:[0,1,3,5],
+ why:"Authorised by the ERU CSSN or Surgical Team. Chest X-ray within 30 minutes. Before the ward, the Surgical Team reviews and documents the film. Escalate anything unexpected.",src:"DN925 v2.0"}
+];
+QX.forEach(q=>q.lvl=2);
+QS.forEach(q=>{if(q.type==="mcq")q.lvl=1;});
+QS.push(...QX);
 const QBY = Object.fromEntries(QS.map(q=>[q.id,q]));
-const roundQs = rid => QS.filter(q=>q.round===rid);
+const roundQs = rid => QS.filter(q=>q.round===rid&&(q.type==="discuss"||q.lvl===(H.level==="standard"?1:2)))
+  .sort((a,b)=>(a.type==="discuss")-(b.type==="discuss"));
+const amask = q=>q.a.reduce((m,i)=>m|(1<<i),0);
+const isOK = (q,c)=>q.type==="multi"?c===amask(q):c===q.a;
+const isOptOK = (q,i)=>q.type==="multi"?q.a.includes(i):i===q.a;
+const ansText = q=>q.type==="multi"?q.a.map(i=>LT[i]).join(", "):LT[q.a];
 
 /* ---------- utilities ---------- */
 const $ = s=>document.querySelector(s);
@@ -340,7 +461,7 @@ const DB={base:"",
 /* =========================================================================
    HOST
    ========================================================================= */
-const H={code:"",R:"",S:null,list:[],timer:null,players:{},poll:null,qEnd:0};
+const H={level:"expert",code:"",R:"",S:null,list:[],timer:null,players:{},poll:null,qEnd:0};
 
 function hostHome(){
   const saved=lsGet("rpq_db","")||DEFAULT_FIREBASE_URL, room=lsGet("rpq_room","");
@@ -348,11 +469,11 @@ function hostHome(){
    <h1>UPDATE DAY ARCADE</h1><h2>Cardiac Surgery Specialist Update Day</h2>
    <div class="card" style="max-width:640px;margin:16px auto;text-align:left">
     <p><b>Facilitator screen.</b> Players join on their phones by QR code. Four rounds run through the day, with one running leaderboard.</p>
+    <p><b>Difficulty</b><br><label><input type="radio" name="lvl" value="expert" checked> Expert (for experienced specialist nurses)</label><br><label><input type="radio" name="lvl" value="standard"> Standard</label></p>
     <label class="small">Firebase Realtime Database URL (leave blank for practice mode on this device only)</label><br>
     <input type="text" id="dburl" value="${esc(saved)}" placeholder="https://your-project-default-rtdb.firebasedatabase.app">
     <label class="small">Public web address of this page (needed so phones can open it, e.g. https://yourname.github.io/updateday/)</label><br>
-    <input type="text" id="pubu" value="${esc(lsGet("rpq_pub",""))}" placeholder="https://...">
-    ${location.protocol==="file:"?'<p class="warn">This page is open from a file on your computer. Phones cannot reach that. Host the file on the web, then paste its address above (or just open the hosted page directly).</p>':""}
+    <input type="text" id="pubu" value="${esc(lsGet("rpq_pub","")||DEFAULT_PUBLIC_URL)}" placeholder="https://...">
     <p class="small">Practice mode lets you open this file in two browser tabs on one computer, one as host and one as a player, to rehearse. Phones need the database URL.</p>
     <button class="btn" id="go">Start a new room</button>
     ${room?`<button class="btn alt" id="resume">Resume room ${esc(room)}</button>`:""}
@@ -362,14 +483,14 @@ function hostHome(){
     <p class="small">Allow roughly 4 to 6 minutes per round. The knowledge view at the end shows which questions the room found hardest.</p></details>
    ${a11yBar()}</div>`;
   bindA11y();
-  $("#go").onclick=()=>{lsSet("rpq_pub",$("#pubu").value.trim());hostCreate($("#dburl").value.trim());};
+  $("#go").onclick=()=>{H.level=document.querySelector("input[name=lvl]:checked").value;lsSet("rpq_pub",$("#pubu").value.trim());hostCreate($("#dburl").value.trim());};
   const rs=$("#resume");if(rs)rs.onclick=()=>hostResume($("#dburl").value.trim(),room);
 }
 
 async function hostCreate(url){
   DB.base=url;lsSet("rpq_db",url);
   H.code=rand(4);H.R=`${ROOM_PREFIX}/${H.code}`;
-  H.S={phase:"lobby",round:"",qi:-1,qid:"",qStart:0};
+  H.S={phase:"lobby",round:"",qi:-1,qid:"",qStart:0,level:H.level};
   try{await DB.set(H.R,{state:H.S,players:null,created:Date.now()});}catch(e){alert("Could not reach the database. Check the URL and rules.\n"+e.message);return;}
   lsSet("rpq_room",H.code);hostLoop();renderHost();
 }
@@ -377,7 +498,7 @@ async function hostResume(url,code){
   DB.base=url;H.code=code;H.R=`${ROOM_PREFIX}/${code}`;
   let st=null;try{st=await DB.get(H.R+"/state");}catch(e){}
   if(!st){alert("That room is no longer there.");lsSet("rpq_room","");hostHome();return;}
-  H.S=st;H.list=st.round?roundQs(st.round):[];
+  H.S=st;H.level=st.level||"expert";H.list=st.round?roundQs(st.round):[];
   if(st.phase==="question"){H.qEnd=st.qStart+((QBY[st.qid].t)||DEFAULT_TIME)*1000;startTimer();}
   hostLoop();renderHost();
 }
@@ -428,16 +549,19 @@ async function doReveal(){
   H.S.phase="reveal";stopTimer();musicOff();
   const q=cur();let ans={},players={};
   try{ans=(await DB.get(`${H.R}/answers/${q.id}`))||{};players=(await DB.get(H.R+"/players"))||{};}catch(e){}
-  const dist=[0,0,0,0],up={};
+  const n=q.o.length,dist=new Array(n).fill(0),up={};let ok=0,tot=0;
   for(const pid in players){
     const a=ans[pid];let p=0;
-    if(a&&a.c>=0&&a.c<4){dist[a.c]++;if(a.c===q.a)p=Math.round(1000-500*Math.min(Math.max(a.t,0)/((q.t||DEFAULT_TIME)*1000),1));}
+    if(a&&a.c>=0){tot++;
+      if(q.type==="multi"){for(let i=0;i<n;i++)if((a.c>>i)&1)dist[i]++;}else if(a.c<n)dist[a.c]++;
+      if(isOK(q,a.c)){ok++;p=Math.round(1000-500*Math.min(Math.max(a.t,0)/((q.t||DEFAULT_TIME)*1000),1));}
+    }
     up[pid]={name:players[pid].name,score:(players[pid].score||0)+p,last:p,lc:a?a.c:-1};
   }
   H.dist=dist;
   try{
     if(Object.keys(up).length)await DB.patch(H.R+"/players",up);
-    await DB.set(`${H.R}/results/${q.id}`,{dist,a:q.a});
+    await DB.set(`${H.R}/results/${q.id}`,{dist,ok,n:tot});
     await DB.set(H.R+"/state",H.S);
   }catch(e){}
   beep(660,.15);setTimeout(()=>beep(990,.2),150);
@@ -458,7 +582,7 @@ function hostTop(){
   <div style="text-align:right"><button class="btn ghost" id="sndb">${snd?"🔊 Sound on":"🔇 Sound off"}</button></div></div>`;
 }
 function joinURL(){
-  const pub=lsGet("rpq_pub","");
+  const pub=lsGet("rpq_pub","")||DEFAULT_PUBLIC_URL;
   const base=(location.protocol==="file:"&&pub)?pub.split("?")[0].split("#")[0]:location.href.split("?")[0].split("#")[0];
   return `${base}?join=${H.code}${DB.base?"&db="+encodeURIComponent(DB.base):""}`;
 }
@@ -466,22 +590,22 @@ function renderHost(){
   const S=H.S,q=S.qid?QBY[S.qid]:null;let body="",bar="";
   const roundBtns=ROUNDS.map(r=>`<button class="btn alt" data-r="${r.id}">${r.icon} ${esc(r.name)}</button>`).join("");
   if(S.phase==="lobby"){
-    body=`<div class="center"><h1>JOIN THE GAME</h1>
-     <div class="row" style="align-items:center"><div><div id="qr" style="background:#fff;padding:12px;display:inline-block;border-radius:10px"></div></div>
-     <div><p>Scan the code, or go to</p><p class="small" style="word-break:break-all">${esc(joinURL())}</p><p>Room code</p><div class="big-code px">${esc(H.code)}</div>${location.protocol==="file:"&&!lsGet("rpq_pub","")?'<p class="warn">This QR code points at a file on your computer. Host the page on the web and set its address on the start screen.</p>':""}${DB.local()?'<p class="warn">Practice mode: players must open this file in another tab on this computer.</p>':""}</div></div>
-     <div class="card" id="plist"></div></div>`;
+    body=`<div class="center"><h1>SCAN TO JOIN</h1>
+     <div id="qr" style="background:#fff;padding:16px;display:inline-block;border-radius:12px"></div>
+     ${DB.local()?'<p class="warn">Practice mode: players must open this file in another tab on this computer.</p>':""}
+     <div class="card" id="plist" style="max-width:800px;margin:16px auto"></div></div>`;
     bar=`<span class="small" style="align-self:center">Start whichever round you are on:</span>${roundBtns}`;
   }else if(S.phase==="question"||S.phase==="reveal"||S.phase==="discuss"){
     const rv=S.phase==="reveal",ds=S.phase==="discuss";
     const vis=q.vis?q.vis(rv):"";
     const rd=ROUNDS.find(x=>x.id===q.round);
-    body=`<div><span class="tag">${rd.icon} ${esc(rd.name)}</span><span class="tag">${S.qi+1} of ${H.list.length}</span>${q.src?`<span class="tag">${esc(q.src)}</span>`:""}</div>
+    body=`<div><span class="tag">${rd.icon} ${esc(rd.name)}</span><span class="tag">${S.qi+1} of ${H.list.length}</span>${q.type==="multi"?'<span class="tag" style="background:#ffd23f;color:#10081f">Select all that apply</span>':""}${q.src?`<span class="tag">${esc(q.src)}</span>`:""}</div>
      <div class="qbox">${ds?"💬 ":""}${esc(q.q)}</div>
      ${ds?`<div class="card" style="font-size:1.15em">${esc(q.note)}</div>`:""}
      ${vis?`<div class="vis">${vis}</div>`:""}
-     ${ds?"":`<div class="opts">${q.o.map((o,i)=>`<div class="opt o${i} ${rv?(i===q.a?"ok":"dim"):""}"><span class="sh">${SH[i]}</span><span>${LT[i]}. ${esc(o)}</span></div>`).join("")}</div>`}
+     ${ds?"":`<div class="opts">${q.o.map((o,i)=>`<div class="opt o${i} ${rv?(isOptOK(q,i)?"ok":"dim"):""}"><span class="sh">${SH[i]}</span><span>${LT[i]}. ${esc(o)}</span></div>`).join("")}</div>`}
      ${S.phase==="question"?`<div class="row" style="align-items:center;margin-top:12px"><div class="bar"><i id="tbar" style="width:100%"></i></div><div class="px" style="flex:0 0 auto;min-width:0"><span id="tnum">${q.t||DEFAULT_TIME}</span>s &nbsp; Answered <span id="acount">0</span></div></div>`:""}
-     ${rv?`<div class="row"><div class="card"><b class="good">Answer: ${LT[q.a]}</b><p>${esc(q.why)}</p><div class="dist">${H.dist?H.dist.map((d,i)=>{const mx=Math.max(1,...H.dist);return `<b class="${i===q.a?"c":""}" style="height:${Math.max(6,d/mx*100)}%">${d}<br>${LT[i]}</b>`;}).join(""):""}</div></div><div class="card"><b>Top 5</b>${lbHTML(5)}</div></div>`:""}`;
+     ${rv?`<div class="row"><div class="card"><b class="good">Answer: ${ansText(q)}</b><p>${esc(q.why)}</p><div class="dist">${H.dist?H.dist.map((d,i)=>{const mx=Math.max(1,...H.dist);return `<b class="${isOptOK(q,i)?"c":""}" style="height:${Math.max(6,d/mx*100)}%">${d}<br>${LT[i]}</b>`;}).join(""):""}</div></div><div class="card"><b>Top 5</b>${lbHTML(5)}</div></div>`:""}`;
     bar=S.phase==="question"?`<button class="btn pink" id="reveal">Reveal now</button>`:`<button class="btn" id="next">${S.qi+1>=H.list.length?"Finish round":"Next"}</button><button class="btn alt" id="board">Leaderboard</button>`;
   }else if(S.phase==="board"){
     body=`<div class="center"><h1>LEADERBOARD</h1></div><div class="card" style="max-width:800px;margin:0 auto">${lbHTML(10)}</div>
@@ -507,13 +631,16 @@ function renderHost(){
 }
 function drawQR(){
   const el=$("#qr");if(!el)return;
-  const mk=()=>{try{el.innerHTML="";new QRCode(el,{text:joinURL(),width:260,height:260,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.innerHTML="<p style='color:#000'>QR unavailable. Use the link.</p>";}};
+  const mk=()=>{try{el.innerHTML="";new QRCode(el,{text:joinURL(),width:340,height:340,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.innerHTML="<p style='color:#000'>QR unavailable. Use the link.</p>";}};
   if(window.QRCode)return mk();
   const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";s.onload=mk;s.onerror=()=>{el.innerHTML="<p style='color:#000;max-width:240px'>QR library could not load. Use the link beside it.</p>";};document.head.appendChild(s);
 }
 async function knowledge(){
   let res={};try{res=(await DB.get(H.R+"/results"))||{};}catch(e){}
-  return QS.filter(q=>q.type==="mcq").map(q=>{const r=res[q.id];if(!r||!r.dist)return null;const n=r.dist.reduce((a,b)=>a+b,0);const c=r.dist[q.a]||0;return {q,n,c,pct:n?Math.round(c/n*100):0};}).filter(Boolean);
+  return QS.filter(q=>q.type!=="discuss").map(q=>{const r=res[q.id];if(!r)return null;
+    const n=r.n!==undefined?r.n:(r.dist||[]).reduce((a,b)=>a+b,0);
+    const c=r.ok!==undefined?r.ok:((r.dist||[])[q.a]||0);
+    return n?{q,n,c,pct:Math.round(c/n*100)}:null;}).filter(Boolean);
 }
 async function renderEnd(){
   const arr=Object.values(H.players).sort((a,b)=>(b.score||0)-(a.score||0));
@@ -542,7 +669,7 @@ document.addEventListener("keydown",e=>{
 /* =========================================================================
    PLAYER (phone)
    ========================================================================= */
-const P={code:"",R:"",pid:"",name:"",state:null,seen:"",seenAt:0,answered:null,players:{}};
+const P={code:"",R:"",pid:"",name:"",state:null,seen:"",seenAt:0,answered:null,players:{},sel:0};
 
 function playerStart(code,db){
   DB.base=db||"";P.code=code.toUpperCase();P.R=`${ROOM_PREFIX}/${P.code}`;
@@ -573,7 +700,7 @@ function playerLoop(){
       if(st.phase==="reveal"||st.phase==="board"||st.phase==="end")P.players=(await DB.get(P.R+"/players"))||{};
       const key=st.phase+"|"+st.qid+"|"+st.qStart;
       const changed=key!==P.seen||(P.me&&P._lastScore!==P.me.score);
-      if(st.qid+"|"+st.qStart!==(P.state?P.state.qid+"|"+P.state.qStart:"")){P.seenAt=Date.now();P.answered=null;}
+      if(st.qid+"|"+st.qStart!==(P.state?P.state.qid+"|"+P.state.qStart:"")){P.seenAt=Date.now();P.answered=null;P.sel=0;}
       P.state=st;
       if(changed){P.seen=key;P._lastScore=P.me.score;renderPlayer();}
     }catch(e){const w=$("#conn");if(w)w.textContent="Reconnecting...";}
@@ -584,29 +711,31 @@ function rank(){
   const arr=Object.entries(P.players).sort((a,b)=>(b[1].score||0)-(a[1].score||0));
   const i=arr.findIndex(x=>x[0]===P.pid);return {r:i+1,n:arr.length};
 }
-async function answer(i){
+async function answer(c){
   if(P.answered!==null)return;
   const st=P.state,q=QBY[st.qid];if(!q||st.phase!=="question")return;
-  P.answered=i;const t=Date.now()-P.seenAt;
-  try{await DB.set(`${P.R}/answers/${q.id}/${P.pid}`,{c:i,t});}catch(e){P.answered=null;return;}
+  P.answered=c;const t=Date.now()-P.seenAt;
+  try{await DB.set(`${P.R}/answers/${q.id}/${P.pid}`,{c,t});}catch(e){P.answered=null;return;}
   renderPlayer();
 }
+function toggleSel(i){if(P.answered!==null)return;P.sel^=(1<<i);renderPlayer();}
 function renderPlayer(){
   const st=P.state||{},q=st.qid?QBY[st.qid]:null;let html="";
   const head=`<div class="small center"><span class="px">${esc(P.name)}</span> · <b>${(P.me&&P.me.score)||0}</b> pts <span id="conn"></span></div>`;
   if(st.phase==="lobby"){
     html=`<div class="center"><h1>YOU'RE IN</h1><p>Waiting for the game to start. Keep this page open.</p></div>${a11yBar()}`;
   }else if(st.phase==="question"&&q){
-    const done=P.answered!==null;
-    html=`<div class="qbox" style="font-size:1.05em">${esc(q.q)}</div>
+    const done=P.answered!==null,mu=q.type==="multi";
+    const chosen=mu?LT.filter((_,i)=>(P.answered>>i)&1).join(", "):LT[P.answered];
+    html=`<div class="qbox" style="font-size:1.05em">${esc(q.q)}</div>${mu?'<p class="center"><span class="tag" style="background:#ffd23f;color:#10081f">Select all that apply, then lock in</span></p>':""}
      ${q.vis?`<div class="vis" style="padding:6px">${q.vis(false)}</div>`:""}
-     ${done?`<div class="card center"><h2>LOCKED IN</h2><p>You chose <b>${LT[P.answered]}</b>. Wait for the reveal.</p></div>`:""}
-     <div class="opts">${q.o.map((o,i)=>`<button class="opt o${i} ${done?(i===P.answered?"sel":"dim"):""}" data-i="${i}" ${done?"disabled":""}><span class="sh">${SH[i]}</span><span>${LT[i]}. ${esc(o)}</span></button>`).join("")}</div>`;
+     ${done?`<div class="card center"><h2>LOCKED IN</h2><p>You chose <b>${chosen}</b>. Wait for the reveal.</p></div>`:""}
+     <div class="opts">${q.o.map((o,i)=>`<button class="opt o${i} ${done?((mu?((P.answered>>i)&1):i===P.answered)?"sel":"dim"):(mu&&((P.sel>>i)&1)?"sel":"")}" data-i="${i}" ${done?"disabled":""}><span class="sh">${SH[i]}</span><span>${LT[i]}. ${esc(o)}</span></button>`).join("")}</div>${mu&&!done?`<button class="btn lock" id="lock" ${P.sel?"":"disabled"}>Lock in answer</button>`:""}`;
   }else if(st.phase==="reveal"&&q){
-    const ok=P.me&&P.me.lc===q.a,none=!P.me||P.me.lc<0;
+    const ok=P.me&&P.me.lc>=0&&isOK(q,P.me.lc),none=!P.me||P.me.lc<0;
     const rk=rank();
     html=`<div class="card center"><h2 class="${ok?"good":"bad"}">${ok?"CORRECT +"+P.me.last:none?"NO ANSWER":"NOT QUITE"}</h2>
-     <p><b>Answer: ${LT[q.a]}. ${esc(q.o[q.a])}</b></p><p>${esc(q.why)}</p><p class="small">Rank ${rk.r} of ${rk.n}</p></div>`;
+     <p><b>Answer: ${q.type==="multi"?q.a.map(i=>LT[i]+". "+esc(q.o[i])).join("<br>"):LT[q.a]+". "+esc(q.o[q.a])}</b></p><p>${esc(q.why)}</p><p class="small">Rank ${rk.r} of ${rk.n}</p></div>`;
   }else if(st.phase==="discuss"&&q){
     html=`<div class="qbox" style="font-size:1.05em">💬 ${esc(q.q)}</div><div class="card">${esc(q.note)}</div>${q.vis?`<div class="vis" style="padding:6px">${q.vis(false)}</div>`:""}<p class="center small">No points. Talk it through with your group.</p>`;
   }else if(st.phase==="board"||st.phase==="end"){
@@ -616,7 +745,8 @@ function renderPlayer(){
      ${st.phase==="board"?'<p class="center small">Next round is coming up.</p>':'<p class="center">Thanks for playing.</p>'}`;
   }
   $("#app").innerHTML=`<div class="wrap">${head}${html}</div>`;
-  document.querySelectorAll(".opt[data-i]").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  document.querySelectorAll(".opt[data-i]").forEach(b=>b.onclick=()=>{const qq=P.state&&QBY[P.state.qid];if(qq&&qq.type==="multi")toggleSel(+b.dataset.i);else answer(+b.dataset.i);});
+  const lk=$("#lock");if(lk)lk.onclick=()=>{if(P.sel)answer(P.sel);};
   bindA11y();
 }
 

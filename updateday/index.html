@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Update Day Arcade</title>
+<style>
+:root{--bg:#0b0620;--panel:#171033;--panel2:#221849;--ink:#f4f1ff;--mute:#a79ccf;--pink:#ff3df2;--cyan:#2ee6ff;--yel:#ffd23f;--grn:#3ddc97;--red:#ff4d6d;
+--A:#e8335a;--B:#1f8fff;--C:#e6b800;--D:#1fb878}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;min-height:100%}
+body{background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:40px 40px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);z-index:50}
+body.dys{font-family:Verdana,Tahoma,sans-serif;letter-spacing:.04em;word-spacing:.12em;line-height:1.6}
+body.dys::after{display:none}
+body.big{font-size:118%}
+h1,h2,.px{font-family:"Press Start 2P","Courier New",monospace;letter-spacing:0;line-height:1.35}
+body.dys h1,body.dys h2,body.dys .px{font-family:Verdana,Tahoma,sans-serif;font-weight:700}
+h1{font-size:clamp(20px,4.4vw,44px);margin:.2em 0;color:var(--yel);text-shadow:3px 3px 0 var(--pink)}
+h2{font-size:clamp(14px,2.4vw,24px);margin:.4em 0;color:var(--cyan)}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 18px 100px}
+.center{text-align:center}
+.card{background:var(--panel);border:2px solid var(--panel2);border-radius:14px;padding:16px;margin:12px 0}
+.btn{font:inherit;font-weight:700;color:#10081f;background:var(--yel);border:0;border-radius:10px;padding:12px 18px;cursor:pointer;box-shadow:0 4px 0 #a07f00;margin:4px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a07f00}
+.btn.alt{background:var(--cyan);box-shadow:0 4px 0 #0a7f90}
+.btn.pink{background:var(--pink);color:#fff;box-shadow:0 4px 0 #8b0f85}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--mute);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:default}
+input[type=text]{font:inherit;font-size:1.2em;padding:12px;border-radius:10px;border:2px solid var(--cyan);background:#0e0a26;color:var(--ink);width:100%;max-width:420px}
+.tag{display:inline-block;font-size:.8em;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--panel2);color:var(--cyan);margin-right:6px}
+.qbox{background:#f4f1ff;color:#15103a;border-radius:14px;padding:18px 22px;font-size:clamp(18px,2.6vw,30px);font-weight:700;margin:10px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{display:flex;align-items:center;gap:12px;border:0;border-radius:12px;padding:16px;color:#fff;font:inherit;font-weight:700;font-size:clamp(15px,2vw,24px);text-align:left;min-height:72px;cursor:pointer}
+.opt .sh{font-size:1.6em;min-width:1.4em;text-align:center}
+.o0{background:var(--A)}.o1{background:var(--B)}.o2{background:var(--C);color:#1b1500}.o3{background:var(--D)}
+.opt.dim{opacity:.28}
+.opt.ok{outline:6px solid #fff;box-shadow:0 0 30px #fff8}
+.opt.sel{outline:5px dashed #fff}
+.bar{height:14px;background:var(--panel2);border-radius:8px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));width:100%}
+.dist{display:flex;gap:6px;align-items:flex-end;height:60px;margin-top:6px}
+.dist b{flex:1;background:var(--mute);border-radius:4px 4px 0 0;position:relative;min-height:3px;text-align:center;font-size:.8em}
+.dist b.c{background:var(--grn)}
+table.t{border-collapse:collapse;margin:8px 0;font-size:1em}
+table.t td,table.t th{border:1px solid var(--mute);padding:6px 12px;text-align:center}
+table.t th{background:var(--panel2);color:var(--cyan)}
+.vis{background:#0e0a26;border:2px solid var(--panel2);border-radius:12px;padding:12px;margin:10px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+.vis svg{max-width:100%;height:auto}
+.pcard{background:var(--panel2);border-radius:10px;padding:10px 14px;min-width:200px}
+.pcard b{color:var(--yel)}
+.lb{display:grid;grid-template-columns:2.2em 1fr 5em;gap:8px;align-items:center;margin:6px 0;font-size:1.1em}
+.lb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .fill{height:20px;background:linear-gradient(90deg,var(--cyan),var(--pink));border-radius:6px}
+.pl{display:inline-block;background:var(--panel2);border-radius:99px;padding:6px 14px;margin:4px;font-weight:700}
+.flash{animation:fl .8s steps(2) infinite}
+@keyframes fl{50%{opacity:.25}}
+.scroll{animation:sc 2.4s linear infinite}
+@keyframes sc{to{transform:translateX(-200px)}}
+.hostbar{position:sticky;bottom:0;background:#0b0620ee;border-top:2px solid var(--panel2);padding:8px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;z-index:20}
+.small{font-size:.85em;color:var(--mute)}
+.warn{border-left:6px solid var(--yel);padding:8px 12px;background:#2a2005;border-radius:6px;font-size:.9em}
+details summary{cursor:pointer;color:var(--cyan);font-weight:700}
+.big-code{font-size:clamp(40px,10vw,110px);color:var(--cyan);text-shadow:4px 4px 0 var(--pink)}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.row>*{flex:1;min-width:260px}
+.good{color:var(--grn)}.bad{color:var(--red)}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:16px 0}
+.pod div{background:var(--panel2);border-radius:10px 10px 0 0;padding:10px 14px;text-align:center;min-width:120px}
+.k{display:grid;grid-template-columns:1fr 70px;gap:6px;align-items:center;margin:4px 0}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =========================================================================
+   UPDATE DAY ARCADE - Cardiac Surgery Specialist Update Day
+   Single file: host (facilitator) view and phone (player) view.
+   Content comes from "CSS Update Day 2027 v3": DN987 v1 (IABP), DN467 v7
+   (stroke, under review), DN925 v2.0 (ERU guideline, ROTEM, drains).
+   ========================================================================= */
+
+/* ---------- Settings you may want to change ---------- */
+const DEFAULT_FIREBASE_URL = "https://ecmo-sim-85ddc-default-rtdb.europe-west1.firebasedatabase.app";     // e.g. "https://your-project-default-rtdb.europe-west1.firebasedatabase.app"
+const ROOM_PREFIX = "updateday";     // top-level node in the database
+const DEFAULT_TIME = 20;             // seconds per question
+
+/* ---------- Rounds and questions ---------- */
+const ROUNDS = [
+  {id:"iabp",   name:"IABP: DN987",          when:"After the cold foot slide (slide 13)", icon:"💓"},
+  {id:"stroke", name:"Stroke",               when:"After the case discussion (slide 18)", icon:"🧠"},
+  {id:"bleed",  name:"Bleeding and ROTEM",   when:"After 'you decide' (slide 24)",        icon:"🩸"},
+  {id:"drain",  name:"Chest drains",         when:"After drain removal (slide 26)",       icon:"🧪"}
+];
+
+/* ----- visual helpers ----- */
+const SH = ["▲","●","■","◆"], LT = ["A","B","C","D"];
+
+function pts(arr,x0){return arr.map(p=>`${p[0]+x0},${p[1]}`).join(" ");}
+function ecgPath(lost){
+  const beat=[[0,40],[50,40],[58,36],[66,40],[90,40],[96,46],[102,6],[110,60],[116,40],[140,40],[148,32],[160,30],[170,36],[178,40],[200,40]];
+  let s="";
+  for(let b=0;b<7;b++){
+    if(lost){ for(let x=0;x<200;x+=5){ s+=`${b*200+x},${40+Math.round(Math.sin((b*200+x)*1.7)*7+Math.cos((b*200+x)*0.45)*4)} `; } }
+    else s+=pts(beat,b*200)+" ";
+  }
+  return s;
+}
+function artPath(aug){
+  const a=aug?[[0,62],[8,22],[20,14],[34,26],[42,36],[52,20],[62,18],[78,32],[110,50],[200,62]]
+             :[[0,62],[8,22],[20,14],[34,26],[42,36],[60,42],[110,52],[200,62]];
+  let s=""; for(let b=0;b<7;b++) s+=pts(a,b*200)+" "; return s;
+}
+/* state: 'trigger' | 'blood' | 'standby' ; resolved: show the fixed state on reveal */
+function consoleSVG(state,resolved){
+  const lost = state==="trigger" && !resolved;
+  const standby = state==="standby" && !resolved;
+  const blood = state==="blood";
+  let alarm, alarmCol, trig="ECG", ratio="1:1", aug="100%";
+  if(state==="trigger"){ alarm=resolved?"AUTO TRIGGER: PRESSURE. PERFUSION CALLED":"ECG TRIGGER LOST"; trig=resolved?"PRESSURE":"ECG"; }
+  else if(state==="blood"){ alarm=resolved?"CLAMPED. TEAM CALLED":"RAPID GAS LOSS"; if(!resolved){aug="LOW";} else {aug="--";} }
+  else { alarm=resolved?"RESTARTED: 1:1, SITE CHECKED":"STANDBY"; if(!resolved){ratio="--";aug="0%";} }
+  alarmCol = resolved ? "#1fb878" : "#e8335a";
+  const augOn = !(standby || blood);
+  const trace = (id,y,label,col,pts_,h)=>`<g transform="translate(20,${y})"><text x="4" y="12" fill="${col}" font-size="11" font-family="monospace">${label}</text>
+    <clipPath id="${id}"><rect x="0" y="0" width="400" height="${h}"/></clipPath><g clip-path="url(#${id})"><g class="scroll"><polyline fill="none" stroke="${col}" stroke-width="2" points="${pts_}"/></g></g></g>`;
+  const tube = `<g transform="translate(440,214)"><text x="0" y="-6" fill="${blood&&!resolved?"#ff4d6d":"#a79ccf"}" font-size="10" font-family="monospace">${blood&&!resolved?"BLOOD IN HELIUM LINE":"HELIUM LINE TO PATIENT"}</text>
+    <rect x="0" y="0" width="180" height="14" rx="7" fill="#2b2650" stroke="#a79ccf"/>${blood&&!resolved?`<rect x="60" y="2" width="70" height="10" rx="5" fill="#b00020"/>`:`<rect x="4" y="2" width="172" height="10" rx="5" fill="#16314a"/>`}</g>`;
+  const read=(y,k,v,c)=>`<text x="440" y="${y}" fill="#a79ccf" font-size="11" font-family="monospace">${k}</text><text x="440" y="${y+20}" fill="${c||"#2ee6ff"}" font-size="20" font-family="monospace" font-weight="bold">${v}</text>`;
+  return `<svg viewBox="0 0 640 330" width="560" role="img" aria-label="IABP console showing ${esc(alarm)}">
+   <rect x="2" y="2" width="636" height="326" rx="16" fill="#1a1636" stroke="#4a3f8a" stroke-width="3"/>
+   <rect x="20" y="20" width="400" height="215" rx="8" fill="#000"/>
+   ${trace("c1",30,"ECG","#3ddc97",ecgPath(lost),80)}
+   ${trace("c2",130,"ART","#ff4d6d",artPath(augOn),90)}
+   ${read(30,"TRIGGER",trig,lost?"#ff4d6d":null)}
+   ${read(78,"RATIO",ratio)}
+   ${read(126,"AUGMENTATION",aug,(standby||(blood&&!resolved))?"#ff4d6d":null)}
+   ${read(174,"BAG","300 mmHg")}
+   ${tube}
+   <rect x="20" y="250" width="600" height="60" rx="10" fill="${alarmCol}" class="${resolved?"":"flash"}"/>
+   <text x="320" y="288" fill="#fff" font-size="24" font-family="monospace" font-weight="bold" text-anchor="middle">${esc(alarm)}</text></svg>`;
+}
+function bedSVG(angle){
+  const r=angle*Math.PI/180, hx=60+Math.cos(r)*110, hy=150-Math.sin(r)*110;
+  return `<svg viewBox="0 0 320 190" width="260" role="img" aria-label="Patient with head of bed raised ${angle} degrees">
+   <rect x="20" y="150" width="280" height="14" rx="5" fill="#4a3f8a"/>
+   <line x1="60" y1="150" x2="${hx}" y2="${hy}" stroke="#f4f1ff" stroke-width="16" stroke-linecap="round"/>
+   <circle cx="${hx+Math.cos(r)*18}" cy="${hy-Math.sin(r)*18}" r="16" fill="#f4f1ff"/>
+   <line x1="60" y1="150" x2="270" y2="150" stroke="#f4f1ff" stroke-width="16" stroke-linecap="round"/>
+   <text x="160" y="40" fill="#ffd23f" font-size="22" font-family="monospace" text-anchor="middle">head of bed ${angle}°</text></svg>`;
+}
+function legsSVG(){
+  const dots=[[205,95],[215,125],[198,150],[220,170],[208,60],[222,80]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#6b4fa3"/>`).join("");
+  return `<svg viewBox="0 0 320 230" width="300" role="img" aria-label="Right leg warm and pink, left leg cool and mottled">
+   <rect x="70" y="20" width="50" height="190" rx="24" fill="#f2b8a0"/>
+   <rect x="190" y="20" width="50" height="190" rx="24" fill="#a8b8d8"/>${dots}
+   <text x="95" y="228" fill="#f4f1ff" font-size="13" font-family="monospace" text-anchor="middle">RIGHT</text>
+   <text x="215" y="228" fill="#f4f1ff" font-size="13" font-family="monospace" text-anchor="middle">LEFT</text></svg>`;
+}
+function patient(title,rows){
+  return `<div class="pcard"><b>${title}</b><br>${rows.map(r=>esc(r)).join("<br>")}</div>`;
+}
+function drainTable(label,vals,leak){
+  const hdr=vals.map((_,i)=>`<th>H${i+1}</th>`).join("");
+  return `<div class="pcard"><b>${label}</b><table class="t"><tr>${hdr}</tr><tr>${vals.map(v=>`<td>${v}</td>`).join("")}</tr></table>mL per hour, last 6 hours. Air leak: <b>${leak?"Yes":"No"}</b></div>`;
+}
+
+/* ----- the question bank -----
+   t = seconds; a = index of correct option; vis(resolved) returns HTML; src = where it came from */
+const QS = [
+/* ===== IABP ===== */
+{id:"i1",round:"iabp",type:"mcq",t:25,
+ q:"The console alarms: ECG TRIGGER LOST. The ECG trace is just noise. What do you do?",
+ o:["Check electrodes and cable, and call perfusion","Switch the balloon to standby and wait for the round","Silence the alarm and re-check in 30 minutes","Ask for the balloon to be removed"],a:0,
+ why:"Check the electrodes and cable. Auto trigger reverts to pressure trigger, and you call perfusion.",src:"DN987 v1",vis:r=>consoleSVG("trigger",r)},
+{id:"i2",round:"iabp",type:"mcq",
+ q:"A patient has just come back with an IABP. How often are patient observations done for the first 2 hours?",
+ o:["Every 15 minutes","Half hourly, then hourly","Hourly throughout","Every 2 hours"],a:1,
+ why:"Half hourly for the first 2 hours, then hourly. Include both legs (colour, temperature, pulses, capillary refill under 3 seconds), the left arm, the insertion site (including behind the buttocks) and urine output.",src:"DN987 v1"},
+{id:"i3",round:"iabp",type:"mcq",
+ q:"The patient arrests with the IABP running. What is right?",
+ o:["Disconnect the IABP before defibrillating","Set to pressure trigger and stand clear of the IABP and console to defibrillate","Change to 1:3 and carry on compressions","Put it on standby straight away"],a:1,
+ why:"No need to disconnect to defibrillate. Set pressure trigger and stand clear of the IABP and console. Standby only at consultant request, and note the time.",src:"DN987 v1"},
+{id:"i4",round:"iabp",type:"mcq",t:25,
+ q:"RAPID GAS LOSS alarm, and there is blood in the helium line. What do you do?",
+ o:["Flush the line and restart the pump","Put it on standby and observe","Clamp, call the medical team and perfusion, stop anticoagulation, remove promptly","Lay the patient flat and check the trace again in an hour"],a:2,
+ why:"This is balloon rupture. Clamp, call the medical team and perfusion, stop anticoagulation, and the balloon needs to be removed promptly.",src:"DN987 v1",vis:r=>consoleSVG("blood",r)},
+{id:"i5",round:"iabp",type:"mcq",t:25,
+ q:"The pump is in standby. The patient has sat up. What do you do?",
+ o:["Leave it in standby until the consultant round","Lie the patient back (45° or less), restart, check settings and site","Remove the balloon now","Restart at 1:3 to be safe"],a:1,
+ why:"Lie the patient back (45° or less), restart, then check settings and site. Do not restart unless you know how long it has been stopped. Stationary over 10 minutes means the balloon needs to be removed.",src:"DN987 v1",
+ vis:r=>`<div>${consoleSVG("standby",r)}</div><div>${bedSVG(r?40:70)}</div>`},
+{id:"i6",round:"iabp",type:"mcq",
+ q:"Weaning an IABP. Which is correct?",
+ o:["Reduce augmentation in steps to a minimum of 20%, no faster than hourly","Drop straight to 1:3 and watch for 10 minutes","Leave on standby for 30 minutes before removal","Keep heparin running until the balloon is out"],a:0,
+ why:"Stay at 1:1, reduce augmentation in steps to a minimum of 20%, no faster than hourly. Heparin is off at least 2 hours before removal. Never leave on standby or below 1:3.",src:"DN987 v1"},
+{id:"i7",round:"iabp",type:"discuss",
+ q:"The cold foot on an IABP: what would you do?",
+ note:"Discuss in your group. Look: both legs compared, colour, temperature, mottling, movement, sensation, Doppler pulses, lactate trend, is the ratio what the chart says? Escalate: who first, what exact words, when do you call again, who next if nothing changes? Record: time of each observation and escalation, who you told, the plan, next review.",
+ src:"Slide 13",vis:()=>`<div>${legsSVG()}</div>${patient("Findings",["Left foot cool and mottled","Right foot warm and pink","Doppler pedal pulse: right present, left absent","Lactate 1.8 then 3.1","Console: 1:1, 100%"])}`},
+
+/* ===== STROKE ===== */
+{id:"s1",round:"stroke",type:"mcq",
+ q:"After cardiac surgery, which finding should trigger urgent escalation to the surgical and anaesthetic teams?",
+ o:["Not regaining consciousness within 3 hours of stopping sedation","Mild nausea after extubation","Pain score of 3 at rest","Hb of 95 g/L with drains within limits"],a:0,
+ why:"Also escalate significant agitation or abnormal movements, and any new weakness or focal neurological deficit. Screen delirium with CAM-ICU, and check level of consciousness and pupils.",src:"DN925 v2.0"},
+{id:"s2",round:"stroke",type:"mcq",
+ q:"Suspected stroke. What is the first step in the DN467 list?",
+ o:["Book the CT scan","Record onset time, or the time last seen well","Send clotting and group and save","Give aspirin"],a:1,
+ why:"Step 1 is time: record onset, or the time last seen well. Then glucose, observations, NIHSS, scan, bloods and referral to the CUH stroke consultant via switchboard.",src:"DN467 v7 (under review)"},
+{id:"s3",round:"stroke",type:"mcq",
+ q:"Glucose is 3.4 mmol/L in a patient with a suspected stroke. What do you do?",
+ o:["Treat urgently","Re-check in an hour","Ignore it, glucose is not part of the stroke work-up","Wait for the CT result first"],a:0,
+ why:"Glucose below 4 mmol/L is treated urgently. While the stroke is being worked up, glucose is kept at 6 to 10 mmol/L.",src:"DN467 v7 (under review)"},
+{id:"s4",round:"stroke",type:"mcq",
+ q:"The CT is ready but the clotting and FBC have not come back. What do you do?",
+ o:["Wait for the bloods","Go for the urgent CT head, plus or minus CT angiogram. Do not delay it for the bloods","Cancel and repeat the bloods","Wait until the stroke consultant calls back"],a:1,
+ why:"Send FBC, clotting or INR and group and save, but do not delay the CT for them.",src:"DN467 v7 (under review)"},
+{id:"s5",round:"stroke",type:"mcq",
+ q:"The CT shows a haemorrhagic stroke. Which is right?",
+ o:["Continue antiplatelets, aim SBP above 160","No anticoagulants or antiplatelets, reverse anticoagulation, SBP 130 to 139 mmHg","Thrombolyse within 4.5 hours","Give heparin to prevent extension"],a:1,
+ why:"Haemorrhagic: no anticoagulants or antiplatelets, reverse anticoagulation, discuss with haematology, SBP 130 to 139 mmHg. Stroke and neurosurgery teams at CUH.",src:"DN467 v7 (under review)"},
+{id:"s6",round:"stroke",type:"mcq",
+ q:"Hourly neuro obs after a stroke: the GCS drops by 2. What now?",
+ o:["Re-check in an hour","Escalate and consider repeat CT","Nothing, 2 points is within normal variation","Start oral fluids"],a:1,
+ why:"A GCS drop of 2 or more, or worse neurology, means escalate and consider repeat CT. Nothing oral until swallow is confirmed safe, and screen within 4 hours of extubation or diagnosis.",src:"DN467 v7 (under review)"},
+{id:"s7",round:"stroke",type:"discuss",
+ q:"“He's not waking up”",
+ note:"68 year old, day 0 after AVR and CABG, on ERU. Propofol stopped 3 hours ago. Eyes open to voice, moves the right arm and leg, little movement on the left. Paced, MAP 72. What do you do in the first 10 minutes? Who do you call, in what order? What is the time last seen well? What would make you think it is not a stroke?",
+ src:"Slide 18",vis:()=>""},
+
+/* ===== BLEEDING AND ROTEM ===== */
+{id:"b1",round:"bleed",type:"mcq",
+ q:"A 70 kg patient is in hours 2 to 4 after surgery. What drain output per hour is excessive?",
+ o:["Over 80 mL/hour","Over 140 mL/hour","Over 210 mL/hour","Over 280 mL/hour"],a:1,
+ why:"Hours 2 to 4: 2 mL/kg/hour, so 140 mL/hour for 70 kg. Hour 1 is 3 mL/kg/hour, hours 5 to 12 is 1 mL/kg/hour.",src:"DN925 v2.0"},
+{id:"b2",round:"bleed",type:"mcq",
+ q:"Patient A. Would you send a ROTEM?",
+ o:["Yes, send it now","No. Drains are within limits and the patient is stable","Yes, as a routine admission test","Activate Code Red"],a:1,
+ why:"150 mL in hour 1 for 80 kg is under the 240 mL/hour threshold, and the patient is stable. ROTEM supports a bleeding decision. 'Routine' admission tests and tests nobody will act on are reasons to stop and think.",src:"DN925 v2.0",
+ vis:()=>patient("Patient A",["80 kg, hour 1","Drains 150 mL","MAP 75, warm","Hb 105"])},
+{id:"b3",round:"bleed",type:"mcq",t:25,
+ q:"Patient B. What first?",
+ o:["Send a ROTEM and do nothing else until it returns","Warm up, check calcium, send ACT, FBC and coag, discuss ROTEM","Give 2 pools cryoprecipitate","Give protamine 50 mg"],a:1,
+ why:"190 then 210 mL/hour is above the 140 mL/hour threshold for a 70 kg patient. Correct what you find first: temperature above 36°C, iCa above 1.2. Inform the Surgical Team, send ACT, FBC and coagulation, and discuss ROTEM.",src:"DN925 v2.0",
+ vis:()=>patient("Patient B",["70 kg, hours 2 and 3","Drains 190 then 210 mL","Temp 35.4°C"])},
+{id:"b4",round:"bleed",type:"mcq",t:25,
+ q:"Patient C. Do you wait for a ROTEM?",
+ o:["Yes, wait for the result","No. Falling MAP and rising CVP after sudden slowing needs urgent Surgical Team review","Yes, then give platelets","No, give 2 pools cryoprecipitate"],a:1,
+ why:"This is a haemodynamic problem. The drains have slowed while the patient deteriorates (MAP falling, CVP rising). Think blocked drains and tamponade. Call the Surgical Team now. Code Red if still bleeding is a separate decision. ROTEM does not replace looking at the patient.",src:"DN925 v2.0 (reasoning to confirm)",
+ vis:()=>patient("Patient C",["75 kg, hour 2","600 mL in 20 minutes, then drains slow","MAP falling, CVP rising"])},
+{id:"b5",round:"bleed",type:"mcq",
+ q:"Fibrinogen is 1.2 g/L in a bleeding patient. What is the action in the table?",
+ o:["1 pool platelets","2 pools cryoprecipitate","FFP 15 mL/kg","Protamine 50 mg"],a:1,
+ why:"Fibrinogen below 1.5 g/L: 2 pools cryoprecipitate. Platelets below 100: 1 pool platelets. PT above 21 s: FFP 15 mL/kg.",src:"DN925 v2.0 appendix 3"},
+{id:"b6",round:"bleed",type:"mcq",
+ q:"APTT is 60 s and TT is 30 s. What do you give?",
+ o:["FFP 15 mL/kg","Protamine 50 mg","2 pools cryoprecipitate","Nothing, TT is normal"],a:1,
+ why:"APTT above 48 s and TT above 24 s means protamine 50 mg. If APTT is above 48 s but TT is below 24 s, it is FFP 15 mL/kg.",src:"DN925 v2.0 appendix 3"},
+{id:"b7",round:"bleed",type:"mcq",
+ q:"On CCA you need to activate Code Red. Who do you ring?",
+ o:["Ward pharmacy","The transfusion lab, who advise on G&S and inform the on-call haematologist","The duty manager","Radiology"],a:1,
+ why:"Ring the transfusion lab (ext 638315): 'Code Red'. Red cells aim for Hb above 80 g/L. FFP, platelets and cryo are guided by ROTEM and or haematology. Tell the lab when you stand down.",src:"DN925 v2.0"},
+
+/* ===== CHEST DRAINS ===== */
+{id:"d1",round:"drain",type:"mcq",
+ q:"Which is NOT one of the three criteria for chest drain removal?",
+ o:["Less than 150 mL over the last 6 hours","No consecutive periods above 50 mL/hour in those 6 hours","No ongoing air leak","Patient off the ventilator for 24 hours"],a:3,
+ why:"Volume, rate and air. All three must be met, then weigh up the patient and the operation. Review for removal at 06:00, 09:00, 12:00 and 15:00.",src:"DN925 v2.0"},
+{id:"d2",round:"drain",type:"mcq",
+ q:"Patient A. Would you remove the drains?",
+ o:["Eligible: all three criteria met","Not eligible: total volume too high","Not eligible: rate criterion failed","Not eligible: air leak"],a:0,
+ why:"Total 130 mL (under 150), no hour above 50 mL, no air leak. Then weigh up the patient and the operation.",src:"DN925 v2.0",
+ vis:()=>drainTable("Patient A",[15,20,20,25,30,20],false)},
+{id:"d3",round:"drain",type:"mcq",
+ q:"Patient B. Would you remove the drains?",
+ o:["Eligible: all three criteria met","Not eligible: total volume too high","Not eligible: rate criterion failed","Not eligible: air leak"],a:2,
+ why:"Total is only 130 mL, but 60 then 55 are consecutive periods above 50 mL/hour. The rate criterion fails.",src:"DN925 v2.0",
+ vis:()=>drainTable("Patient B",[0,0,60,55,10,5],false)},
+{id:"d4",round:"drain",type:"mcq",
+ q:"Patient C. Would you remove the drains?",
+ o:["Eligible: all three criteria met","Not eligible: total volume too high","Not eligible: rate criterion failed","Not eligible: air leak"],a:3,
+ why:"Volume (30 mL) and rate are fine, but there is an ongoing air leak. All three must be met.",src:"DN925 v2.0",
+ vis:()=>drainTable("Patient C",[10,10,5,5,0,0],true)},
+{id:"d5",round:"drain",type:"mcq",
+ q:"After the drains come out, when must the chest X-ray be done?",
+ o:["Within 30 minutes","Within 2 hours","Within 6 hours","Before the next morning's round"],a:0,
+ why:"Chest X-ray within 30 minutes. Before the patient goes to the ward the Surgical Team reviews and documents the film. Escalate anything unexpected.",src:"DN925 v2.0"}
+];
+const QBY = Object.fromEntries(QS.map(q=>[q.id,q]));
+const roundQs = rid => QS.filter(q=>q.round===rid);
+
+/* ---------- utilities ---------- */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep = ms=>new Promise(r=>setTimeout(r,ms));
+const rand = n=>{const c="BCDFGHJKLMNPQRSTVWXZ";let s="";for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s;};
+const qp = new URLSearchParams(location.search);
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function ssGet(k){try{return sessionStorage.getItem(k)||"";}catch(e){return "";}}
+function ssSet(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}
+
+/* accessibility toggles (both views) */
+function applyA11y(){document.body.classList.toggle("dys",lsGet("rpq_dys")==="1");document.body.classList.toggle("big",lsGet("rpq_big")==="1");}
+function a11yBar(){return `<div class="small center"><label><input type="checkbox" id="dysT" ${lsGet("rpq_dys")==="1"?"checked":""}> Dyslexia-friendly text</label> &nbsp; <label><input type="checkbox" id="bigT" ${lsGet("rpq_big")==="1"?"checked":""}> Larger text</label></div>`;}
+function bindA11y(){const d=$("#dysT"),b=$("#bigT");if(d)d.onchange=()=>{lsSet("rpq_dys",d.checked?"1":"0");applyA11y();};if(b)b.onchange=()=>{lsSet("rpq_big",b.checked?"1":"0");applyA11y();};}
+applyA11y();
+
+/* ---------- sound (host only, off by default) ---------- */
+let AC=null,snd=false,mus=null,mi=0;
+function beep(f,d,type,v){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"square";o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.12));o.stop(AC.currentTime+(d||.12));}catch(e){}}
+const ARP=[262,330,392,523,392,330,294,370,440,587,440,370];
+function musicOn(){musicOff();mus=setInterval(()=>{beep(ARP[mi%ARP.length],.14,"triangle",.03);mi++;},210);}
+function musicOff(){if(mus){clearInterval(mus);mus=null;}}
+
+/* ---------- storage adapter: Firebase Realtime Database REST, or local practice mode ---------- */
+const DB={base:"",
+ local(){return !this.base;},
+ _tree(){try{return JSON.parse(localStorage.getItem("rpq_tree")||"{}");}catch(e){return {};}},
+ _save(t){localStorage.setItem("rpq_tree",JSON.stringify(t));},
+ _walk(t,path,create){const ks=path.split("/").filter(Boolean);let n=t;for(const k of ks){if(n[k]===undefined||n[k]===null||typeof n[k]!=="object"){if(!create)return undefined;n[k]={};}n=n[k];}return n;},
+ url(p){return this.base.replace(/\/$/,"")+"/"+p+".json";},
+ async get(p){
+  if(this.local()){const ks=p.split("/").filter(Boolean);let n=this._tree();for(const k of ks){if(n==null||typeof n!=="object")return null;n=n[k];}return n===undefined?null:n;}
+  const r=await fetch(this.url(p));if(!r.ok)throw new Error("DB "+r.status);return r.json();},
+ async set(p,v){
+  if(this.local()){const t=this._tree();const ks=p.split("/").filter(Boolean);const last=ks.pop();const n=this._walk(t,ks.join("/"),true);n[last]=v;this._save(t);return;}
+  const r=await fetch(this.url(p),{method:"PUT",body:JSON.stringify(v)});if(!r.ok)throw new Error("DB "+r.status);},
+ async patch(p,o){
+  if(this.local()){const t=this._tree();const n=this._walk(t,p,true);for(const k in o)n[k]=o[k];this._save(t);return;}
+  const r=await fetch(this.url(p),{method:"PATCH",body:JSON.stringify(o)});if(!r.ok)throw new Error("DB "+r.status);},
+ async del(p){
+  if(this.local()){const t=this._tree();const ks=p.split("/").filter(Boolean);const last=ks.pop();const n=this._walk(t,ks.join("/"),false);if(n)delete n[last];this._save(t);return;}
+  await fetch(this.url(p),{method:"DELETE"});}
+};
+
+/* =========================================================================
+   HOST
+   ========================================================================= */
+const H={code:"",R:"",S:null,list:[],timer:null,players:{},poll:null,qEnd:0};
+
+function hostHome(){
+  const saved=lsGet("rpq_db","")||DEFAULT_FIREBASE_URL, room=lsGet("rpq_room","");
+  $("#app").innerHTML=`<div class="wrap center">
+   <h1>UPDATE DAY ARCADE</h1><h2>Cardiac Surgery Specialist Update Day</h2>
+   <div class="card" style="max-width:640px;margin:16px auto;text-align:left">
+    <p><b>Facilitator screen.</b> Players join on their phones by QR code. Four rounds run through the day, with one running leaderboard.</p>
+    <label class="small">Firebase Realtime Database URL (leave blank for practice mode on this device only)</label><br>
+    <input type="text" id="dburl" value="${esc(saved)}" placeholder="https://your-project-default-rtdb.firebasedatabase.app">
+    <label class="small">Public web address of this page (needed so phones can open it, e.g. https://yourname.github.io/updateday/)</label><br>
+    <input type="text" id="pubu" value="${esc(lsGet("rpq_pub",""))}" placeholder="https://...">
+    ${location.protocol==="file:"?'<p class="warn">This page is open from a file on your computer. Phones cannot reach that. Host the file on the web, then paste its address above (or just open the hosted page directly).</p>':""}
+    <p class="small">Practice mode lets you open this file in two browser tabs on one computer, one as host and one as a player, to rehearse. Phones need the database URL.</p>
+    <button class="btn" id="go">Start a new room</button>
+    ${room?`<button class="btn alt" id="resume">Resume room ${esc(room)}</button>`:""}
+   </div>
+   <details class="card" style="max-width:640px;margin:0 auto;text-align:left"><summary>Run sheet for the day</summary>
+    ${ROUNDS.map(r=>`<p>${r.icon} <b>${esc(r.name)}</b><br><span class="small">${esc(r.when)}. ${roundQs(r.id).filter(q=>q.type==="mcq").length} scored questions${roundQs(r.id).some(q=>q.type==="discuss")?" and 1 discussion card":""}.</span></p>`).join("")}
+    <p class="small">Allow roughly 4 to 6 minutes per round. The knowledge view at the end shows which questions the room found hardest.</p></details>
+   ${a11yBar()}</div>`;
+  bindA11y();
+  $("#go").onclick=()=>{lsSet("rpq_pub",$("#pubu").value.trim());hostCreate($("#dburl").value.trim());};
+  const rs=$("#resume");if(rs)rs.onclick=()=>hostResume($("#dburl").value.trim(),room);
+}
+
+async function hostCreate(url){
+  DB.base=url;lsSet("rpq_db",url);
+  H.code=rand(4);H.R=`${ROOM_PREFIX}/${H.code}`;
+  H.S={phase:"lobby",round:"",qi:-1,qid:"",qStart:0};
+  try{await DB.set(H.R,{state:H.S,players:null,created:Date.now()});}catch(e){alert("Could not reach the database. Check the URL and rules.\n"+e.message);return;}
+  lsSet("rpq_room",H.code);hostLoop();renderHost();
+}
+async function hostResume(url,code){
+  DB.base=url;H.code=code;H.R=`${ROOM_PREFIX}/${code}`;
+  let st=null;try{st=await DB.get(H.R+"/state");}catch(e){}
+  if(!st){alert("That room is no longer there.");lsSet("rpq_room","");hostHome();return;}
+  H.S=st;H.list=st.round?roundQs(st.round):[];
+  if(st.phase==="question"){H.qEnd=st.qStart+((QBY[st.qid].t)||DEFAULT_TIME)*1000;startTimer();}
+  hostLoop();renderHost();
+}
+const setState=async o=>{Object.assign(H.S,o);await DB.set(H.R+"/state",H.S);};
+const cur=()=>H.list[H.S.qi];
+
+function hostLoop(){
+  if(H.poll)clearInterval(H.poll);
+  H.poll=setInterval(async()=>{
+    try{H.players=(await DB.get(H.R+"/players"))||{};}catch(e){}
+    const n=Object.keys(H.players).length;
+    const pl=$("#plist");if(pl)pl.innerHTML=Object.values(H.players).map(p=>`<span class="pl">${esc(p.name)}</span>`).join("")||'<span class="small">Waiting for players...</span>';
+    const pc=$("#pcount");if(pc)pc.textContent=n;
+    if(H.S.phase==="question"){
+      let a={};try{a=(await DB.get(`${H.R}/answers/${H.S.qid}`))||{};}catch(e){}
+      const c=Object.keys(a).length;const ac=$("#acount");if(ac)ac.textContent=c+" / "+n;
+      if(n>0&&c>=n&&Date.now()-H.S.qStart>1500)doReveal();
+    }
+  },1000);
+}
+function startTimer(){
+  stopTimer();
+  H.timer=setInterval(()=>{
+    const q=QBY[H.S.qid];if(!q||H.S.phase!=="question"){stopTimer();return;}
+    const tot=(q.t||DEFAULT_TIME)*1000,left=Math.max(0,H.qEnd-Date.now());
+    const b=$("#tbar");if(b)b.style.width=(left/tot*100)+"%";
+    const tt=$("#tnum");if(tt)tt.textContent=Math.ceil(left/1000);
+    if(left<=3000&&left>0)beep(880,.06);
+    if(left<=0){stopTimer();doReveal();}
+  },250);
+}
+function stopTimer(){if(H.timer){clearInterval(H.timer);H.timer=null;}}
+
+async function startRound(rid){
+  H.list=roundQs(rid);await setState({round:rid,qi:-1});await nextQ();
+}
+async function nextQ(){
+  stopTimer();
+  const qi=H.S.qi+1;
+  if(qi>=H.list.length){await setState({phase:"board",qi:H.list.length,qid:"",roundDone:true});musicOff();renderHost();return;}
+  const q=H.list[qi];
+  if(q.type==="discuss"){await setState({phase:"discuss",qi,qid:q.id,qStart:Date.now()});}
+  else{await setState({phase:"question",qi,qid:q.id,qStart:Date.now()});H.qEnd=Date.now()+(q.t||DEFAULT_TIME)*1000;startTimer();if(snd)musicOn();}
+  renderHost();
+}
+async function doReveal(){
+  if(H.S.phase!=="question")return;
+  H.S.phase="reveal";stopTimer();musicOff();
+  const q=cur();let ans={},players={};
+  try{ans=(await DB.get(`${H.R}/answers/${q.id}`))||{};players=(await DB.get(H.R+"/players"))||{};}catch(e){}
+  const dist=[0,0,0,0],up={};
+  for(const pid in players){
+    const a=ans[pid];let p=0;
+    if(a&&a.c>=0&&a.c<4){dist[a.c]++;if(a.c===q.a)p=Math.round(1000-500*Math.min(Math.max(a.t,0)/((q.t||DEFAULT_TIME)*1000),1));}
+    up[pid]={name:players[pid].name,score:(players[pid].score||0)+p,last:p,lc:a?a.c:-1};
+  }
+  H.dist=dist;
+  try{
+    if(Object.keys(up).length)await DB.patch(H.R+"/players",up);
+    await DB.set(`${H.R}/results/${q.id}`,{dist,a:q.a});
+    await DB.set(H.R+"/state",H.S);
+  }catch(e){}
+  beep(660,.15);setTimeout(()=>beep(990,.2),150);
+  renderHost();
+}
+async function showBoard(){stopTimer();musicOff();await setState({phase:"board"});renderHost();}
+async function endSession(){stopTimer();musicOff();await setState({phase:"end"});renderHost();}
+
+function lbHTML(max){
+  const arr=Object.values(H.players).sort((a,b)=>(b.score||0)-(a.score||0));
+  if(!arr.length)return '<p class="small">No players yet.</p>';
+  const top=Math.max(1,arr[0].score||0);
+  return arr.slice(0,max||10).map((p,i)=>`<div class="lb"><span class="px">${i+1}</span><div><div class="nm">${esc(p.name)}</div><div class="fill" style="width:${Math.max(3,(p.score||0)/top*100)}%"></div></div><b>${p.score||0}</b></div>`).join("");
+}
+function hostTop(){
+  const r=ROUNDS.find(x=>x.id===H.S.round);
+  return `<div class="row" style="align-items:center"><div><span class="tag">Room ${esc(H.code)}</span><span class="tag">Players <span id="pcount">${Object.keys(H.players).length}</span></span></div>
+  <div style="text-align:right"><button class="btn ghost" id="sndb">${snd?"🔊 Sound on":"🔇 Sound off"}</button></div></div>`;
+}
+function joinURL(){
+  const pub=lsGet("rpq_pub","");
+  const base=(location.protocol==="file:"&&pub)?pub.split("?")[0].split("#")[0]:location.href.split("?")[0].split("#")[0];
+  return `${base}?join=${H.code}${DB.base?"&db="+encodeURIComponent(DB.base):""}`;
+}
+function renderHost(){
+  const S=H.S,q=S.qid?QBY[S.qid]:null;let body="",bar="";
+  const roundBtns=ROUNDS.map(r=>`<button class="btn alt" data-r="${r.id}">${r.icon} ${esc(r.name)}</button>`).join("");
+  if(S.phase==="lobby"){
+    body=`<div class="center"><h1>JOIN THE GAME</h1>
+     <div class="row" style="align-items:center"><div><div id="qr" style="background:#fff;padding:12px;display:inline-block;border-radius:10px"></div></div>
+     <div><p>Scan the code, or go to</p><p class="small" style="word-break:break-all">${esc(joinURL())}</p><p>Room code</p><div class="big-code px">${esc(H.code)}</div>${location.protocol==="file:"&&!lsGet("rpq_pub","")?'<p class="warn">This QR code points at a file on your computer. Host the page on the web and set its address on the start screen.</p>':""}${DB.local()?'<p class="warn">Practice mode: players must open this file in another tab on this computer.</p>':""}</div></div>
+     <div class="card" id="plist"></div></div>`;
+    bar=`<span class="small" style="align-self:center">Start whichever round you are on:</span>${roundBtns}`;
+  }else if(S.phase==="question"||S.phase==="reveal"||S.phase==="discuss"){
+    const rv=S.phase==="reveal",ds=S.phase==="discuss";
+    const vis=q.vis?q.vis(rv):"";
+    const rd=ROUNDS.find(x=>x.id===q.round);
+    body=`<div><span class="tag">${rd.icon} ${esc(rd.name)}</span><span class="tag">${S.qi+1} of ${H.list.length}</span>${q.src?`<span class="tag">${esc(q.src)}</span>`:""}</div>
+     <div class="qbox">${ds?"💬 ":""}${esc(q.q)}</div>
+     ${ds?`<div class="card" style="font-size:1.15em">${esc(q.note)}</div>`:""}
+     ${vis?`<div class="vis">${vis}</div>`:""}
+     ${ds?"":`<div class="opts">${q.o.map((o,i)=>`<div class="opt o${i} ${rv?(i===q.a?"ok":"dim"):""}"><span class="sh">${SH[i]}</span><span>${LT[i]}. ${esc(o)}</span></div>`).join("")}</div>`}
+     ${S.phase==="question"?`<div class="row" style="align-items:center;margin-top:12px"><div class="bar"><i id="tbar" style="width:100%"></i></div><div class="px" style="flex:0 0 auto;min-width:0"><span id="tnum">${q.t||DEFAULT_TIME}</span>s &nbsp; Answered <span id="acount">0</span></div></div>`:""}
+     ${rv?`<div class="row"><div class="card"><b class="good">Answer: ${LT[q.a]}</b><p>${esc(q.why)}</p><div class="dist">${H.dist?H.dist.map((d,i)=>{const mx=Math.max(1,...H.dist);return `<b class="${i===q.a?"c":""}" style="height:${Math.max(6,d/mx*100)}%">${d}<br>${LT[i]}</b>`;}).join(""):""}</div></div><div class="card"><b>Top 5</b>${lbHTML(5)}</div></div>`:""}`;
+    bar=S.phase==="question"?`<button class="btn pink" id="reveal">Reveal now</button>`:`<button class="btn" id="next">${S.qi+1>=H.list.length?"Finish round":"Next"}</button><button class="btn alt" id="board">Leaderboard</button>`;
+  }else if(S.phase==="board"){
+    body=`<div class="center"><h1>LEADERBOARD</h1></div><div class="card" style="max-width:800px;margin:0 auto">${lbHTML(10)}</div>
+     <p class="center small">${S.roundDone?"Round complete. Launch the next round when you reach it in the slides.":""}</p>`;
+    bar=roundBtns+`<button class="btn pink" id="endb">End of day</button>`;
+  }else if(S.phase==="end"){
+    body=`<div class="center"><h1>GAME OVER</h1></div><div id="endbox" class="center small">Loading results...</div>`;
+    bar=`<button class="btn alt" id="csv">Download knowledge CSV</button><button class="btn ghost" id="delroom">Delete room data</button>`;
+  }
+  $("#app").innerHTML=`<div class="wrap">${hostTop()}${body}</div><div class="hostbar">${bar}</div>`;
+  const sb=$("#sndb");if(sb)sb.onclick=()=>{snd=!snd;if(!snd)musicOff();else if(H.S.phase==="question")musicOn();beep(660,.1);renderHost();};
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>startRound(b.dataset.r));
+  const g=id=>$("#"+id);
+  if(g("reveal"))g("reveal").onclick=doReveal;
+  if(g("next"))g("next").onclick=nextQ;
+  if(g("board"))g("board").onclick=showBoard;
+  if(g("endb"))g("endb").onclick=endSession;
+  if(g("delroom"))g("delroom").onclick=async()=>{if(confirm("Delete this room and all answers?")){await DB.del(H.R);lsSet("rpq_room","");location.href=location.href.split("?")[0];}};
+  if(g("csv"))g("csv").onclick=downloadCSV;
+  if(S.phase==="lobby")drawQR();
+  if(S.phase==="end")renderEnd();
+  const pl=$("#plist");if(pl)pl.innerHTML=Object.values(H.players).map(p=>`<span class="pl">${esc(p.name)}</span>`).join("")||'<span class="small">Waiting for players...</span>';
+}
+function drawQR(){
+  const el=$("#qr");if(!el)return;
+  const mk=()=>{try{el.innerHTML="";new QRCode(el,{text:joinURL(),width:260,height:260,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.innerHTML="<p style='color:#000'>QR unavailable. Use the link.</p>";}};
+  if(window.QRCode)return mk();
+  const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";s.onload=mk;s.onerror=()=>{el.innerHTML="<p style='color:#000;max-width:240px'>QR library could not load. Use the link beside it.</p>";};document.head.appendChild(s);
+}
+async function knowledge(){
+  let res={};try{res=(await DB.get(H.R+"/results"))||{};}catch(e){}
+  return QS.filter(q=>q.type==="mcq").map(q=>{const r=res[q.id];if(!r||!r.dist)return null;const n=r.dist.reduce((a,b)=>a+b,0);const c=r.dist[q.a]||0;return {q,n,c,pct:n?Math.round(c/n*100):0};}).filter(Boolean);
+}
+async function renderEnd(){
+  const arr=Object.values(H.players).sort((a,b)=>(b.score||0)-(a.score||0));
+  const med=["🥇","🥈","🥉"];
+  const pod=[1,0,2].filter(i=>arr[i]).map(i=>`<div style="height:${160-i*30}px"><div style="font-size:2em">${med[i]}</div><b>${esc(arr[i].name)}</b><br>${arr[i].score||0}</div>`).join("");
+  const k=await knowledge();
+  const byRound=ROUNDS.map(r=>{const rows=k.filter(x=>x.q.round===r.id);const n=rows.reduce((a,b)=>a+b.n,0),c=rows.reduce((a,b)=>a+b.c,0);return {r,pct:n?Math.round(c/n*100):null};});
+  const hard=[...k].sort((a,b)=>a.pct-b.pct).slice(0,5);
+  const box=$("#endbox");if(!box)return;
+  box.className="";
+  box.innerHTML=`<div class="pod">${pod}</div>
+   <div class="row"><div class="card"><h2>Knowledge by topic</h2><p class="small">Share of answers that were correct. Shows the room, not individuals.</p>${byRound.map(b=>`<div class="k"><span>${b.r.icon} ${esc(b.r.name)}</span><b>${b.pct===null?"-":b.pct+"%"}</b><div class="bar" style="grid-column:1/3"><i style="width:${b.pct||0}%"></i></div></div>`).join("")}</div>
+   <div class="card"><h2>Worth revisiting</h2>${hard.length?hard.map(h=>`<p><b>${h.pct}%</b> correct: ${esc(h.q.q)}<br><span class="small">${esc(h.q.why)}</span></p>`).join(""):'<p class="small">No answers recorded.</p>'}</div></div>`;
+}
+async function downloadCSV(){
+  const k=await knowledge();
+  const rows=[["question_id","round","question","answers","correct","percent_correct","source"]].concat(k.map(x=>[x.q.id,x.q.round,x.q.q,x.n,x.c,x.pct,x.q.src||""]));
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`update-day-knowledge-${H.code}.csv`;a.click();
+}
+document.addEventListener("keydown",e=>{
+  if(!H.S||e.target.tagName==="INPUT")return;
+  if(e.code==="Space"||e.key==="Enter"){const b=$("#reveal")||$("#next");if(b){e.preventDefault();b.click();}}
+});
+
+/* =========================================================================
+   PLAYER (phone)
+   ========================================================================= */
+const P={code:"",R:"",pid:"",name:"",state:null,seen:"",seenAt:0,answered:null,players:{}};
+
+function playerStart(code,db){
+  DB.base=db||"";P.code=code.toUpperCase();P.R=`${ROOM_PREFIX}/${P.code}`;
+  P.pid=ssGet("rpq_pid_"+P.code);P.name=ssGet("rpq_name_"+P.code);
+  if(P.pid&&P.name){playerLoop();return;}
+  $("#app").innerHTML=`<div class="wrap center"><h1>UPDATE DAY ARCADE</h1><p class="px small">Room ${esc(P.code)}</p>
+   <div class="card"><p>Pick a nickname. Please do not use your real name if you would rather stay anonymous.</p>
+   <input type="text" id="nm" maxlength="14" placeholder="Nickname" autocomplete="off"><br>
+   <button class="btn" id="join">Join</button></div>${a11yBar()}</div>`;
+  bindA11y();
+  $("#join").onclick=async()=>{
+    const n=$("#nm").value.trim();if(!n)return;
+    const st=await DB.get(P.R+"/state").catch(()=>null);
+    if(!st){alert("Room not found. Check the code, or ask the facilitator.");return;}
+    P.name=n;P.pid=rand(8);
+    await DB.set(`${P.R}/players/${P.pid}`,{name:n,score:0,last:0,lc:-1});
+    ssSet("rpq_pid_"+P.code,P.pid);ssSet("rpq_name_"+P.code,n);playerLoop();
+  };
+}
+function playerLoop(){
+  const tick=async()=>{
+    try{
+      const st=await DB.get(P.R+"/state");
+      if(!st){$("#app").innerHTML=`<div class="wrap center"><h1>ROOM CLOSED</h1><p>Thanks for playing.</p></div>`;return;}
+      const me=await DB.get(`${P.R}/players/${P.pid}`);
+      if(!me){await DB.set(`${P.R}/players/${P.pid}`,{name:P.name,score:0,last:0,lc:-1});}
+      P.me=me||{score:0,last:0,lc:-1};
+      if(st.phase==="reveal"||st.phase==="board"||st.phase==="end")P.players=(await DB.get(P.R+"/players"))||{};
+      const key=st.phase+"|"+st.qid+"|"+st.qStart;
+      const changed=key!==P.seen||(P.me&&P._lastScore!==P.me.score);
+      if(st.qid+"|"+st.qStart!==(P.state?P.state.qid+"|"+P.state.qStart:"")){P.seenAt=Date.now();P.answered=null;}
+      P.state=st;
+      if(changed){P.seen=key;P._lastScore=P.me.score;renderPlayer();}
+    }catch(e){const w=$("#conn");if(w)w.textContent="Reconnecting...";}
+  };
+  tick();setInterval(tick,900);
+}
+function rank(){
+  const arr=Object.entries(P.players).sort((a,b)=>(b[1].score||0)-(a[1].score||0));
+  const i=arr.findIndex(x=>x[0]===P.pid);return {r:i+1,n:arr.length};
+}
+async function answer(i){
+  if(P.answered!==null)return;
+  const st=P.state,q=QBY[st.qid];if(!q||st.phase!=="question")return;
+  P.answered=i;const t=Date.now()-P.seenAt;
+  try{await DB.set(`${P.R}/answers/${q.id}/${P.pid}`,{c:i,t});}catch(e){P.answered=null;return;}
+  renderPlayer();
+}
+function renderPlayer(){
+  const st=P.state||{},q=st.qid?QBY[st.qid]:null;let html="";
+  const head=`<div class="small center"><span class="px">${esc(P.name)}</span> · <b>${(P.me&&P.me.score)||0}</b> pts <span id="conn"></span></div>`;
+  if(st.phase==="lobby"){
+    html=`<div class="center"><h1>YOU'RE IN</h1><p>Waiting for the game to start. Keep this page open.</p></div>${a11yBar()}`;
+  }else if(st.phase==="question"&&q){
+    const done=P.answered!==null;
+    html=`<div class="qbox" style="font-size:1.05em">${esc(q.q)}</div>
+     ${q.vis?`<div class="vis" style="padding:6px">${q.vis(false)}</div>`:""}
+     ${done?`<div class="card center"><h2>LOCKED IN</h2><p>You chose <b>${LT[P.answered]}</b>. Wait for the reveal.</p></div>`:""}
+     <div class="opts">${q.o.map((o,i)=>`<button class="opt o${i} ${done?(i===P.answered?"sel":"dim"):""}" data-i="${i}" ${done?"disabled":""}><span class="sh">${SH[i]}</span><span>${LT[i]}. ${esc(o)}</span></button>`).join("")}</div>`;
+  }else if(st.phase==="reveal"&&q){
+    const ok=P.me&&P.me.lc===q.a,none=!P.me||P.me.lc<0;
+    const rk=rank();
+    html=`<div class="card center"><h2 class="${ok?"good":"bad"}">${ok?"CORRECT +"+P.me.last:none?"NO ANSWER":"NOT QUITE"}</h2>
+     <p><b>Answer: ${LT[q.a]}. ${esc(q.o[q.a])}</b></p><p>${esc(q.why)}</p><p class="small">Rank ${rk.r} of ${rk.n}</p></div>`;
+  }else if(st.phase==="discuss"&&q){
+    html=`<div class="qbox" style="font-size:1.05em">💬 ${esc(q.q)}</div><div class="card">${esc(q.note)}</div>${q.vis?`<div class="vis" style="padding:6px">${q.vis(false)}</div>`:""}<p class="center small">No points. Talk it through with your group.</p>`;
+  }else if(st.phase==="board"||st.phase==="end"){
+    const rk=rank();
+    html=`<div class="center"><h1>${st.phase==="end"?"GAME OVER":"LEADERBOARD"}</h1><p class="px">Rank ${rk.r} of ${rk.n}</p></div>
+     <div class="card">${Object.values(P.players).sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,5).map((p,i)=>`<div class="lb"><span class="px">${i+1}</span><span class="nm">${esc(p.name)}</span><b>${p.score||0}</b></div>`).join("")}</div>
+     ${st.phase==="board"?'<p class="center small">Next round is coming up.</p>':'<p class="center">Thanks for playing.</p>'}`;
+  }
+  $("#app").innerHTML=`<div class="wrap">${head}${html}</div>`;
+  document.querySelectorAll(".opt[data-i]").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  bindA11y();
+}
+
+/* ---------- start ---------- */
+if(qp.get("join"))playerStart(qp.get("join"),qp.get("db")||"");
+else hostHome();
+</script>
+</body>
+</html>

@@ -95,6 +95,8 @@ main.play{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:1
 .phone.quiz .join{padding:14px}.phone.quiz .q{font-size:18px;text-align:left}.phone.quiz .opt{font-size:16px;min-height:66px}.phone.quiz h2.you{color:#ffd23f}.ask2{background:#3a1d5e;border:2px solid #ff5fa2;border-radius:12px;padding:10px}
 .flash{border-radius:20px;padding:30px 10px;font-size:28px;font-weight:bold}.flash b{display:block;font-size:56px}.flash.s2{background:#0f7a3e}.flash.s1{background:#7a5a00}.flash.s0{background:#7a1430}
 @media(max-width:900px){main.play{grid-template-columns:1fr}}
+.eyebrow.follow{color:#ff8cc0}
+.end{max-width:1100px}.end table{font-size:14px}.end td,.end th{padding:3px 8px}
 </style></head><body><div id="app"></div><script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -2523,30 +2525,62 @@ var START={3:'A',6:'B',12:'C',14:'D',15:'E',16:'F',17:'G',18:'H',19:'I',20:'J',2
 var NAME={N1:'13:00 cardiac surgery patient',N2:'16:00 cardiac surgery patient',N3:'ECMO retrieval',N4:'Transplant patient from district hospital',N5:'Ward patient, needs ICU now',N6:'Aortic dissection, about 20:00'};
 // o = options [text, points]. move = what the safest answer does to the board ([patient, bed], bed 0 = leaves ICU)
 var Q=[
-{clock:'08:00',title:'Make room',text:'Two cardiac surgery patients are due, at 13:00 and 16:00. Only bed 22 is empty. Who can leave ICU?',hi:[3,6,12],wait:['N1','N2'],
- o:[['Patient C. They were on yesterday\u2019s discharge list',0],['Patient A. Day 1, stable, ward bed confirmed',2],['No one yet. Wait for the ward round',1]],
- why:'A is ready and has somewhere to go. Bed 3 then needs cleaning before anyone can use it.',move:[['A',0]]},
-{clock:'08:30',title:'On the list, but ready?',text:'Patient C: noradrenaline stopped 2 hours ago, oxygen up from 28% to 40%, new AF. The ward has a bed now.',hi:[12],wait:['N1','N2'],
- o:[['Keep in ICU and ask the consultant to review',2],['Transfer. They are on the list',0],['Keep for now and see how they are tonight',1]],
- why:'C has changed since the list was written. Holding is right, and someone needs to review them now, not tonight.',move:[]},
-{clock:'10:00',title:'ECMO retrieval',text:'A VV ECMO patient arrives at 13:00 and needs an isolation room. All seven are full. E is waiting for a repeat virus result.',hi:[15],wait:['N1','N2','N3'],
- o:[['Move E out now to free the room',0],['Put the ECMO patient in open bed 22',0],['Ring IPC about E before moving anyone',2]],
- why:'Isolation is only lifted on IPC advice. Ring early so there is time to move and clean.',move:[]},
-{clock:'10:30',title:'IPC says yes',text:'E\u2019s result is negative and E can leave isolation. How do you get the ECMO patient a room?',hi:[15,22],wait:['N1','N2','N3'],
- o:[['Move E to 22, clean 15, then tell the ECMO team and nurse in charge',2],['Move H, who is receiving end of life care',0],['Move E and admit straight into 15 to save time',0]],
- why:'E moves to 22 and 15 is cleaned for the retrieval. Bed 3 is clean again, so it takes the 13:00 patient.',move:[['E',22],['N1',3],['N3',15]]},
-{clock:'12:00',title:'Count the beds',text:'Look at the board. How many open beds are empty right now?',hi:[],wait:['N2'],
- o:[['One, because B is nearly ready to go',0],['Five, the grey ones',0],['None',2]],
- why:'An expected discharge is not a free bed, and a closed bed is not one you can use without authority.',move:[]},
-{clock:'12:15',title:'A call from outside',text:'A district hospital wants to send back a transplant patient today. They are stable on 2 L oxygen. B\u2019s ward bed is cancelled and L\u2019s transport has slipped to 18:00.',hi:[6,27],wait:['N2','N4'],
- o:[['Accept. Something will free up',0],['Agree with the consultant to defer, set a review time and tell the hospital',2],['Say no and leave it there',1]],
- why:'Deferring safely is a good decision when it has a review time and everyone knows the plan.',move:[]},
-{clock:'14:00',title:'Deteriorating on the ward',text:'A patient after lung resection needs ICU now. There is no empty bed.',hi:[],wait:['N2','N5'],
- o:[['Ring about B\u2019s ward bed and wait to hear',1],['Send C to the ward to free a bed',0],['Escalate now to the consultant and site team, and agree safe care meanwhile',2]],
- why:'This cannot wait for a bed to appear. Escalate, and agree who looks after the patient and where until one does.',move:[]},
-{clock:'14:30',title:'One bed, three patients',text:'B\u2019s ward bed is confirmed. The 16:00 case, the ward patient and a dissection at about 20:00 all need ICU. Who gets B\u2019s bed?',hi:[6],wait:['N2','N5','N6'],
- o:[['The 16:00 case, because it was booked first',0],['The ward patient who needs ICU now',2],['Keep it empty for the dissection',1]],
- why:'Clinical need now comes first, so bed 6 is theirs once it is cleaned. L leaves at 18:00, which gives a plan for the dissection. Agree the 16:00 delay with the surgeon and consultants.',move:[['B',0]]}];
+{clock:'08:00',title:'Make room',text:'Two cardiac surgery patients are due, at 13:00 and 16:00. Only bed 22 is empty. Who do you put forward to leave first?',hi:[3,6,12],wait:['N1','N2'],
+ o:[['B. Meets discharge criteria and has waited longest. Chase a ward bed',1],['A. Day 1 after CABG, on 2 L oxygen, ward bed confirmed',2],['C. Already on yesterday\u2019s list, so the ward is expecting them',0]],
+ why:'B is fit, but has nowhere to go yet. A is ready and has a confirmed bed, so that is the move you can make now.',move:[]},
+{follow:'Next step',clock:'08:10',title:'A can go',text:'What do you do first?',hi:[3],wait:['N1','N2'],
+ o:[['Book the cleaning and ask theatres to go ahead with both cases',0],['Ring the ward to send A, then tell the medical team at the ward round',1],['Confirm with the medical team that A is still fit, then agree a time with the ward',2]],
+ why:'Check the patient before you commit the bed. One empty bed and one discharge is not yet two safe admissions.',move:[['A',0]]},
+{clock:'08:30',title:'On the list, but ready?',text:'C: noradrenaline stopped 2 hours ago, oxygen up from 28% to 40%, new AF. The ward has a bed now.',hi:[12],wait:['N1','N2'],
+ o:[['Keep C for now and reassess at midday',1],['Transfer with ALERT follow-up and a written plan for the AF',0],['Hold the transfer and ask for a medical review now',2]],
+ why:'C has changed since the list was written. ALERT follow-up does not make an unready patient ready, and midday is a long time to wait.',move:[]},
+{follow:'New information',clock:'08:40',title:'Use it or lose it',text:'The site team says C\u2019s ward bed goes to someone else unless C moves within the hour.',hi:[12],wait:['N1','N2'],
+ o:[['Keep C. Tell the site team why and ask to be told of the next bed',2],['Send C. Losing a ward bed could cost a cardiac surgery case',0],['Keep C and leave the site team until after the review',1]],
+ why:'Pressure on the bed does not change the patient. Say why early, so the site team can plan.',move:[]},
+{clock:'10:00',title:'ECMO retrieval',text:'A VV ECMO patient with suspected viral pneumonia arrives at 13:00. All seven isolation rooms are full. E is waiting for a repeat virus result.',hi:[15],wait:['N1','N2','N3'],
+ o:[['Ring IPC about E\u2019s result before anyone moves',2],['Ask the ECMO team to delay until a side room is free',1],['Plan for bed 22 with airborne precautions and move to a side room later',0]],
+ why:'E\u2019s room is the one that may safely come free. Isolation is lifted on IPC advice, so find out early.',move:[]},
+{follow:'New information',clock:'10:15',title:'Not yet',text:'IPC says E\u2019s result will be another 30 minutes. What do you do while you wait?',hi:[15],wait:['N1','N2','N3'],
+ o:[['Hold all plans until the result, to avoid confusing people',0],['Warn the ECMO team, nurse in charge and cleaners, and agree a plan for either result',2],['Ask the retrieval team to slow down until you know',1]],
+ why:'Waiting time is planning time. Everyone should know plan A and plan B.',move:[]},
+{clock:'10:45',title:'IPC says yes',text:'E\u2019s result is negative and E can leave isolation. How do you run the next hour?',hi:[15,22],wait:['N1','N2','N3'],
+ o:[['Keep E in 15 until the retrieval is 30 minutes away, so 22 stays free',0],['Move E to 22 and clean 15, then update people once the patient arrives',1],['Move E to 22, start cleaning 15, and tell the ECMO team and nurse in charge',2]],
+ why:'Moving late leaves no time to clean. E goes to 22, 15 is prepared for the retrieval, and bed 3 takes the 13:00 patient.',move:[['E',22],['N1',3],['N3',15]]},
+{clock:'11:30',title:'Bed state, please',text:'Look at the board. The site team wants your bed state now. What do you report?',hi:[6],wait:['N2'],
+ o:[['No empty beds, one expected when B leaves',1],['One available, because B is ready for the ward',0],['No empty beds, B ready with no ward bed, 16:00 case has no bed',2]],
+ why:'A ready patient is not a free bed. A useful bed state also says what is still needed.',move:[]},
+{clock:'12:00',title:'A call from outside',text:'A district hospital wants to send back a transplant patient today. They are on 2 L oxygen. B\u2019s ward bed is cancelled and L\u2019s transport has slipped to 18:00.',hi:[6,27],wait:['N2','N4'],
+ o:[['Accept for this evening, as L will have gone by then',0],['Agree with the consultant to defer, set a review time and tell the hospital',2],['Decline for today and ask them to ring again tomorrow',1]],
+ why:'L\u2019s bed is only expected, and others may need it first. A defer with a review time keeps the patient on your radar.',move:[]},
+{follow:'New information',clock:'12:20',title:'They ring back',text:'The district hospital says the patient now needs 40% oxygen and is breathing faster.',hi:[],wait:['N2','N4'],
+ o:[['Keep the review time you agreed, as there is still no bed',0],['Tell them to manage locally and call if it gets worse',1],['Get your consultant and theirs talking now, and re-prioritise',2]],
+ why:'A deferred patient can change. New information means a new decision.',move:[]},
+{clock:'12:45',title:'K has diarrhoea',text:'K, day 2 after PEA, has new unexplained diarrhoea. Every isolation room is full.',hi:[23],wait:['N2','N4'],
+ o:[['Ask IPC which side room to free before changing anything for K',1],['Start contact precautions where K is, send a sample and risk assess with IPC',2],['Wait for a second loose stool or a result before isolating',0]],
+ why:'Precautions start now, wherever K is. The room decision follows a risk assessment.',move:[]},
+{clock:'13:30',title:'A worried family',text:'H is receiving end of life care. The family have heard beds are tight and ask if H is being moved.',hi:[18],wait:['N2','N4'],
+ o:[['Say there are no plans to move H, listen, and tell the team about their worry',2],['Explain that you cannot promise anything while the unit is full',1],['Ask the bedside nurse to pick it up later, after the bed meeting',0]],
+ why:'Be honest about what you know now. H\u2019s dignity is not part of the capacity plan.',move:[]},
+{clock:'14:00',title:'Deteriorating on the ward',text:'ALERT says a patient after lung resection needs ICU now. There is no empty bed.',hi:[25],wait:['N2','N5'],
+ o:[['Open closed bed 25 and get authorisation afterwards',0],['Ask ALERT to stay with them and ring you when a bed comes up',1],['Escalate now to the consultant and site team, and agree safe care meanwhile',2]],
+ why:'This cannot wait for a bed to appear, and opening a closed bed is not your decision alone.',move:[]},
+{follow:'Next step',clock:'14:10',title:'Before you hang up',text:'What must be agreed about the ward patient?',hi:[],wait:['N2','N5'],
+ o:[['Who is responsible, where they are, what would change the plan and when you review',2],['That they are first in line for the next ICU bed',1],['That ALERT will ring back if things get worse',0]],
+ why:'A patient waiting for ICU still needs a named owner, a safe place and a review time.',move:[]},
+{clock:'14:30',title:'The surgeon calls',text:'The surgeon for the 16:00 case wants to start. "A bed always turns up."',hi:[6],wait:['N2','N5'],
+ o:[['Agree, because B is likely to get a ward bed',0],['Say there is no bed yet and ask for a consultant decision before starting',2],['Tell the surgeon the case is cancelled',1]],
+ why:'Be clear about today\u2019s position. Delaying or cancelling is a decision for the right people, made with the facts.',move:[]},
+{clock:'15:00',title:'One bed, three patients',text:'B\u2019s ward bed is confirmed. The ward patient, the 16:00 case and a dissection at about 20:00 all need ICU. Who gets B\u2019s bed?',hi:[6],wait:['N2','N5','N6'],
+ o:[['The 16:00 case, because theatre time and the team are ready',0],['Hold it for the dissection, the most serious diagnosis',1],['The ward patient who needs ICU now',2]],
+ why:'Clinical need now comes first. Bed 6 is theirs once it is cleaned.',move:[['B',0]]},
+{follow:'Next step',clock:'15:10',title:'What about the others?',text:'L still leaves at 18:00. What is your plan?',hi:[27],wait:['N2','N5','N6'],
+ o:[['Give L\u2019s bed to the 16:00 case and find one for the dissection later',0],['Plan L\u2019s bed for the dissection and tell the 16:00 team there is no bed',2],['Wait until L has actually gone before planning anything',1]],
+ why:'Plan ahead for the emergency you know about, and say plainly what you cannot yet offer. The ward patient now goes into bed 6.',move:[['N5',6]]},
+{clock:'17:00',title:'Handover',text:'You are handing over to the night nurse in charge. What matters most?',hi:[],wait:['N2','N6'],
+ o:[['The bed state, with who is expected in and out',1],['A full account of how the day went and what was difficult',0],['Each open decision, who owns it and when it is reviewed',2]],
+ why:'The bed state is a snapshot. Open decisions are what get lost overnight.',move:[]}];
+var MAIN=Q.filter(function(x){return !x.follow;}).length;
+function num(i){return Q.slice(0,i+1).filter(function(x){return !x.follow;}).length;}
 var PROMPT=['What could go wrong with each answer?','What does each answer do to the beds?'];
 function info(p){return {tag:p};}
 function isIso(b){return GEO.iso.indexOf(+b)>=0;}
@@ -2555,7 +2589,7 @@ function count(t){var o=0,f=0;for(var b in t.beds){var x=t.beds[b];if(x.closed)c
 function beds(n,after){
   var b={},i;for(i=1;i<=32;i++)if(i!==13)b[i]={p:START[i]||(STABLE.indexOf(i)>=0?'S'+i:null),closed:CLOSED.indexOf(i)>=0,clean:false};
   for(i=0;i<Q.length&&(i<n||(after&&i===n));i++){
-    for(var k in b)b[k].clean=false;
+    if(!Q[i].follow)for(var k in b)b[k].clean=false;
     Q[i].move.forEach(function(m){
       for(var k in b)if(b[k].p===m[0]){b[k].p=null;b[k].clean=true;}
       if(m[1]){b[m[1]].p=m[0];b[m[1]].clean=false;}
@@ -2619,17 +2653,17 @@ function waiting(q,after){
   return '<div class="outside"><b>Waiting for a bed</b>'+(w.map(function(id){return '<span><i style="background:'+LOOK[id][1]+'">'+icon(LOOK[id][0])+'</i>'+NAME[id]+'</span>';}).join('')||'<span>No one</span>')+'</div>';
 }
 function render(){
-  var q=Q[G.qi],h='',label={lobby:'How to play',how:'Start the game',ask:'Show the answer',reveal:G.qi<Q.length-1?'Next question':'Final scores'}[G.phase];
-  h+='<header><h1>ICU <em>Command</em></h1>'+(G.phase==='ask'||G.phase==='reveal'?'<div class="dots" aria-label="Question '+(G.qi+1)+' of '+Q.length+'">'+Q.map(function(x,i){return '<i class="'+(i<G.qi?'done':i===G.qi?'now':'')+'"></i>';}).join('')+'</div><div class="score"><span class="sA">Team A '+points(G,'A')+'</span><span class="sB">Team B '+points(G,'B')+'</span></div>':'')+'</header>';
+  var q=Q[G.qi],h='',label={lobby:'How to play',how:'Start the game',ask:'Show the answer',reveal:G.qi<Q.length-1?(Q[G.qi+1].follow?Q[G.qi+1].follow:'Next question'):'Final scores'}[G.phase];
+  h+='<header><h1>ICU <em>Command</em></h1>'+(G.phase==='ask'||G.phase==='reveal'?'<div class="dots" aria-label="Question '+num(G.qi)+' of '+MAIN+'">'+Array.apply(null,Array(MAIN)).map(function(x,i){return '<i class="'+(i+1<num(G.qi)?'done':i+1===num(G.qi)?'now':'')+'"></i>';}).join('')+'</div><div class="score"><span class="sA">Team A '+points(G,'A')+'</span><span class="sB">Team B '+points(G,'B')+'</span></div>':'')+'</header>';
   if(netErr)h+='<p class="err">'+esc(netErr)+'</p>';
   if(G.phase==='lobby')h+='<div class="lobby"><div class="qr">'+qrSvg()+'</div><div><h2>Scan to join</h2>'+names('A')+names('B')+'</div></div>';
   else if(G.phase==='how')h+='<div class="how"><h2>How to play</h2><ol><li><b>Read</b> the question on the big screen</li><li><b>Talk</b> it through as a team</li><li><b>One person taps</b> the answer. It is a different person each time</li></ol><p>Safest answer 2 points. Partly safe 1. Unsafe 0.<br>Saying \u201cnot yet\u201d can be the right call. A full unit is not the goal.</p></div>';
   else if(G.phase==='end'){
     var a=points(G,'A'),b=points(G,'B');
-    h+='<div class="end"><h2>'+(a===b?'A draw':'\ud83c\udfc6 Team '+(a>b?'A':'B')+' wins')+'</h2><div class="score big2"><span class="sA">Team A '+a+'</span><span class="sB">Team B '+b+'</span></div><table><tr><th>Question</th><th>Team A</th><th>Team B</th><th>Safest</th></tr>'+Q.map(function(x,i){var best=x.o.map(function(o){return o[1];}).indexOf(2);return '<tr><td>'+x.title+'</td>'+['A','B'].map(function(k){var p=G.picks[i][k];return '<td class="p'+(p==null?'n':x.o[p][1])+'">'+(p==null?'\u2013':LET[p])+'</td>';}).join('')+'<td>'+LET[best]+'. '+x.o[best][0]+'</td></tr>';}).join('')+'</table><p>Which answer did your team argue about most? What will you do differently next shift in charge?</p></div>';
+    h+='<div class="end"><h2>'+(a===b?'A draw':'\ud83c\udfc6 Team '+(a>b?'A':'B')+' wins')+'</h2><div class="score big2"><span class="sA">Team A '+a+'</span><span class="sB">Team B '+b+'</span></div><table><tr><th>Question</th><th>Team A</th><th>Team B</th><th>Safest</th></tr>'+Q.map(function(x,i){var best=x.o.map(function(o){return o[1];}).indexOf(2);return '<tr><td>'+(x.follow?'\u21b3 ':num(i)+'. ')+x.title+'</td>'+['A','B'].map(function(k){var p=G.picks[i][k];return '<td class="p'+(p==null?'n':x.o[p][1])+'">'+(p==null?'\u2013':LET[p])+'</td>';}).join('')+'<td>'+LET[best]+'. '+x.o[best][0]+'</td></tr>';}).join('')+'</table><p>Which answer did your team argue about most? What will you do differently next shift in charge?</p></div>';
   }else{
     var after=G.phase==='reveal',pk=G.picks[G.qi];
-    h+='<main class="play"><section class="map">'+board(beds(G.qi,after),1.3,{key:'host',sel:null,hi:after?q.move.map(function(m){return m[1];}).concat(q.hi):q.hi,centre:''})+waiting(q,after)+'</section><section class="ask"><p class="eyebrow">Question '+(G.qi+1)+' of '+Q.length+' \u00b7 '+q.clock+'</p><h2>'+q.title+'</h2><p class="q">'+q.text+'</p>';
+    h+='<main class="play"><section class="map">'+board(beds(G.qi,after),1.3,{key:'host',sel:null,hi:after?q.move.map(function(m){return m[1];}).concat(q.hi):q.hi,centre:''})+waiting(q,after)+'</section><section class="ask"><p class="eyebrow'+(q.follow?' follow':'')+'">Question '+num(G.qi)+' of '+MAIN+(q.follow?' \u00b7 '+q.follow:'')+' \u00b7 '+q.clock+'</p><h2>'+q.title+'</h2><p class="q">'+q.text+'</p>';
     h+=q.o.map(function(o,i){
       var who=['A','B'].filter(function(k){return after&&pk[k]===i;}).map(function(k){return '<em class="t'+k+'">Team '+k+'</em>';}).join('');
       return '<div class="opt'+(after?' s'+o[1]:'')+'"><b>'+LET[i]+'</b><span>'+o[0]+'</span>'+who+(after?'<strong>'+['\u2717 Unsafe','\u00bd Partly','\u2713 Safest'][o[1]]+'</strong>':'')+'</div>';
@@ -2638,7 +2672,7 @@ function render(){
     else h+='<div class="turn">'+['A','B'].map(function(k){var d=decider(G,k);return '<div class="t'+k+(pk[k]!=null?' in':'')+'">Team '+k+'<b>'+(pk[k]!=null?'\u2713 Locked in':d?esc(G.players[d].name)+' taps':'no players')+'</b></div>';}).join('')+'</div>';
     h+='</section></main>';
   }
-  h+='<footer>'+(G.phase==='how'||G.phase==='reveal'?'<button data-act="back">'+(G.phase==='how'?'Back':'Ask again')+'</button>':'')+(G.phase==='ask'||G.phase==='reveal'?'<button data-act="qr">QR code</button>':'')+'<button data-act="mute">'+(muted?'Sound off':'Sound on')+'</button>'+(G.phase!=='lobby'?'<button data-act="new">New game</button>':'')+(label?'<button data-act="next" class="primary">'+label+'</button>':'')+'<small>Fictional patients. Training only, not a live bed tool.</small></footer>';
+  h+='<footer>'+(G.phase==='how'||G.phase==='reveal'?'<button data-act="back">'+(G.phase==='how'?'Back':'Ask again')+'</button>':'')+(G.phase==='ask'||G.phase==='reveal'?'<button data-act="qr">QR code</button>':'')+'<button data-act="mute">'+(muted?'Sound off':'Sound on')+'</button>'+(G.phase!=='lobby'?'<button data-act="new">New game</button>':'')+(G.phase==='reveal'&&Q[G.qi+1]&&Q[G.qi+1].follow?'<button data-act="skip">Skip the follow-up</button>':'')+(label?'<button data-act="next" class="primary">'+label+'</button>':'')+'<small>Fictional patients. Training only, not a live bed tool.</small></footer>';
   if(qrOpen)h+='<div class="alert" data-act="qr"><div class="qr">'+qrSvg()+'</div><p>Scan to join. Tap to close.</p></div>';
   app.innerHTML=h;
 }
@@ -2648,7 +2682,7 @@ function hostStart(){
   if(!G)fresh();else changed();
   app.addEventListener('click',function(e){
     var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;wake();
-    if(a==='next')next();else if(a==='back')back();
+    if(a==='next')next();else if(a==='skip'){G.qi+=2;if(G.qi<Q.length){G.phase='ask';SFX.alarm();}else{G.qi=Q.length-1;G.phase='end';SFX.win();confetti();}changed();}else if(a==='back')back();
     else if(a==='qr'){qrOpen=!qrOpen;render();}
     else if(a==='mute'){muted=!muted;store.set('icu_mute',muted?'1':'0');render();}
     else if(a==='new'){if(confirm('Start a new game?'))fresh();}
@@ -2672,7 +2706,7 @@ function phoneStart(code){
       h='<header class="t'+m.team+'"><div>Team '+m.team+' \u00b7 '+esc(m.name)+'</div><div>'+points(S,m.team)+' points</div></header><div class="join">';
       if(S.phase==='lobby'||S.phase==='how')h+=icon('person','hero')+'<h2>You are in</h2><p>Read, talk, then one person taps. Watch the big screen.</p>';
       else if(S.phase==='ask'){
-        h+='<p class="eyebrow">Question '+(S.qi+1)+' of '+Q.length+'</p><p class="q">'+q.text+'</p>';
+        h+='<p class="eyebrow'+(q.follow?' follow':'')+'">Question '+num(S.qi)+' of '+MAIN+(q.follow?' \u00b7 '+q.follow:'')+'</p><p class="q">'+q.text+'</p>';
         if(pk!=null)h+='<h2>\u2713 '+LET[pk]+' locked in</h2><p>Watch the big screen.</p>';
         else{
           var others=team(S,m.team).filter(function(c){return c!==d;});
